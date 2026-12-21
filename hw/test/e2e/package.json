@@ -1,0 +1,11 @@
+{
+  "name": "voc-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "gif": "bash to-gif.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

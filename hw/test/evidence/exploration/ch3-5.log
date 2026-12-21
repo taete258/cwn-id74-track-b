@@ -1,0 +1,97 @@
+## CH-3
+{"ok":true} <- reset 
+{"ok":true,"paused":true} <- dispatcher {"paused":true}
+$ playwright-cli eval fetch('/api/logout',{method:'POST'}).then(r=>'logout '+r.status)
+"logout 200"
+$ playwright-cli goto http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] staff1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+$ playwright-cli goto http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] ข้อความ 1
+[[pos:90]] ข้อความ 2
+[[pos:90]] ข้อความ 3
+[[pos:90]] ข้อความ 4
+[[pos:90]] ข้อความ 5
+[[pos:90]] ข้อความ 6
+[[pos:90]] ข้อความ 7
+[[pos:90]] ข้อความ 8
+[[pos:90]] ข้อความ 9
+[[pos:90]] ข้อความ 10
+$ playwright-cli click [data-testid=submit-send]
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"accepted"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+$ playwright-cli check [data-testid=submit-urgent]
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] ข้อความ 11
+[[pos:90]] ข้อความ 12
+[[pos:90]] ข้อความ 13
+[[pos:90]] ข้อความ 14
+[[pos:90]] ข้อความ 15
+$ playwright-cli click [data-testid=submit-send]
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"accepted"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+$ playwright-cli check [data-testid=submit-urgent]
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] ข้อความ 16
+[[pos:90]] ข้อความ 17
+[[pos:90]] ข้อความ 18
+[[pos:90]] ข้อความ 19
+[[pos:90]] ข้อความ 20
+$ playwright-cli click [data-testid=submit-send]
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"accepted"
+$ playwright-cli goto http://127.0.0.1:3430/results
+$ playwright-cli eval [...document.querySelectorAll("[data-testid=result-row]")].map(r=>r.dataset.status+":"+(r.dataset.seq||"-")).slice(0,3).join(" ")
+"QUEUED:- QUEUED:- QUEUED:-"
+{"ok":true,"paused":false} <- dispatcher {"paused":false}
+$ playwright-cli goto http://127.0.0.1:3430/results
+$ playwright-cli eval [...document.querySelectorAll("[data-testid=result-row]")].sort((a,b)=>a.dataset.seq-b.dataset.seq).map(r=>(r.dataset.urgent=="true"?"U":"N")+r.dataset.seq).join(" ")
+"U1 U2 U3 U4 N5 U6 U7 U8 U9 N10 U11 U12 N13 N14 N15 N16 N17 N18 N19 N20"
+$ playwright-cli eval [...document.querySelectorAll("[data-testid=result-row]")].slice(0,4).map(r=>[r.dataset.item,r.dataset.status,r.dataset.attempts,r.dataset.upstream,(r.dataset.requestId||"").slic
+"5/OK/1/172.19.0.3:8002/3f8503f8 | 4/OK/1/172.19.0.4:8001/18c1dc85 | 3/OK/1/172.19.0.3:8002/e725bc2b | 2/OK/1/172.19.0.3:8002/ea8caf6c"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] ทดสอบ fail2
+[[pos:90]] ทดสอบ poison
+ดี
+$ playwright-cli click [data-testid=submit-send]
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"accepted"
+$ playwright-cli goto http://127.0.0.1:3430/results
+$ playwright-cli eval [...document.querySelectorAll("[data-testid=result-row]")].slice(0,3).map(r=>[r.dataset.item,r.dataset.status,r.dataset.attempts].join("/")).join(" | ")
+"3/INVALID/1 | 2/ERROR/3 | 1/OK/3"
+## CH-4
+$ playwright-cli eval fetch('/api/logout',{method:'POST'}).then(r=>'logout '+r.status)
+"logout 200"
+$ playwright-cli goto http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] reviewer1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+$ playwright-cli goto http://127.0.0.1:3430/results
+$ playwright-cli eval document.querySelectorAll("[data-testid=override-open]").length+" buttons / "+document.querySelectorAll("[data-testid=result-row]").length+" rows"
+"22 buttons / 23 rows"
+$ playwright-cli click [data-testid=override-open] >> nth=0
+$ playwright-cli fill [data-testid=override-reason] ตรวจแล้วผ
+$ playwright-cli click [data-testid=override-submit]
+$ playwright-cli eval document.querySelector('[data-testid=override-error]')?.textContent
+"เหตุผลต้องมีอย่างน้อย 10 ตัวอักษร"
+$ playwright-cli select [data-testid=override-status] ALERT
+$ playwright-cli fill [data-testid=override-reason] ตรวจแล้วผิ
+$ playwright-cli click [data-testid=override-submit]
+$ playwright-cli eval (r=>[r.dataset.item,r.dataset.status,r.dataset.originalStatus].join("/"))(document.querySelector("[data-testid=result-row]"))
+"3/ALERT/INVALID"
+$ playwright-cli goto http://127.0.0.1:3430/report
+$ playwright-cli eval [...document.querySelectorAll("[data-testid=report-row]")].map(r=>JSON.stringify(r.dataset)).join(" ")
+"{\"testid\":\"report-row\",\"unit\":\"U1\",\"okRate\":\"95.5\",\"alert\":\"none\",\"total\":\"23\",\"nOk\":\"21\",\"nWarn\":\"0\",\"nAlert\":\"1\",\"nInvalid\":\"0\",\"nError\":\"1\"} {\"testid\":\"report-row\",\"unit\":\"U2\",\"okRate\":\"NA\",\"alert\":\"none\",\"total\":\"0\",\"nOk\":\"0\",\"nWarn\":\"0\",\"nAlert\":\"0\",\"nInvalid\":\"0\",\"nError\":\"0\"}"
+$ playwright-cli eval document.querySelector('[data-testid=report-date]').value
+"2026-12-21"
+## CH-5
+$ playwright-cli eval fetch('/api/logout',{method:'POST'}).then(r=>'logout '+r.status)
+"logout 200"
+$ playwright-cli goto http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] admin1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+$ playwright-cli goto http://127.0.0.1:3430/telemetry
+$ playwright-cli eval [...document.querySelectorAll("[data-testid=upstream-row]")].map(r=>[r.dataset.upstream,r.dataset.state,r.dataset.count].join("/")).join(" | ")+" pending="+document.querySelector
+"172.19.0.3:8002/down/13 | 172.19.0.4:8001/up/14 pending=0"

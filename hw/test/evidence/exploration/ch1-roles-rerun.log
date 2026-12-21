@@ -1,0 +1,54 @@
+## CH-1 (rerun with logout between users)
+$ playwright-cli eval fetch('/api/logout',{method:'POST'}).then(r=>'logout '+r.status)
+"logout 200"
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] staff1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval location.pathname
+"/submit"
+$ playwright-cli goto http://127.0.0.1:3430/telemetry
+- Page URL: http://127.0.0.1:3430/login?denied=1
+$ playwright-cli goto http://127.0.0.1:3430/report
+- Page URL: http://127.0.0.1:3430/login?denied=1
+$ playwright-cli eval fetch('/api/logout',{method:'POST'}).then(r=>'logout '+r.status)
+"logout 200"
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] admin1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+- Page URL: http://127.0.0.1:3430/telemetry
+$ playwright-cli eval location.pathname
+"/telemetry"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/login?denied=1
+$ playwright-cli eval fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:'ทดสอบ'})}).then(r=>r.status)
+403
+- Page URL: http://127.0.0.1:3430/login?denied=1
+$ playwright-cli eval fetch('/api/logout',{method:'POST'}).then(r=>'logout '+r.status)
+"logout 200"
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] reviewer1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+- Page URL: http://127.0.0.1:3430/results
+$ playwright-cli eval location.pathname
+"/results"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/login?denied=1
+$ playwright-cli eval fetch('/api/logout',{method:'POST'}).then(r=>'logout '+r.status)
+"logout 200"
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] staff2
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval location.pathname
+"/submit"
+$ playwright-cli eval location.pathname
+"/submit"

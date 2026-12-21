@@ -1,0 +1,165 @@
+{"ok":true} <- reset 
+## CH-1
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] staff1
+$ playwright-cli fill [data-testid=login-password] wrong
+$ playwright-cli click [data-testid=login-submit]
+- Page URL: http://127.0.0.1:3430/login
+$ playwright-cli eval document.querySelector('[data-testid=login-error]')?.textContent
+"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/login
+$ playwright-cli fill [data-testid=login-username] staff1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli goto http://127.0.0.1:3430/telemetry
+- Page URL: http://127.0.0.1:3430/login?denied=1
+$ playwright-cli goto http://127.0.0.1:3430/report
+- Page URL: http://127.0.0.1:3430/login?denied=1
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=login-username] admin1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:'ทดสอบ'})}).then(r=>r.status)
+201
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=login-username] reviewer1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+## CH-2
+$ playwright-cli goto http://127.0.0.1:3430/login
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=login-username] staff1
+$ playwright-cli fill [data-testid=login-password] Hw-test-pass
+$ playwright-cli click [data-testid=login-submit]
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] 
+$ playwright-cli click [data-testid=submit-send]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"บรรทัดว่างไม่ได้รับอนุญาต"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] ข้อความ 1
+[[pos:90]] ข้อความ 2
+[[pos:90]] ข้อความ 3
+[[pos:90]] ข้อความ 4
+[[pos:90]] ข้อความ 5
+[[pos:90]] ข้อความ 6
+[[pos:90]] ข้อความ 7
+[[pos:90]] ข้อความ 8
+[[pos:90]] ข้อความ 9
+[[pos:90]] ข้อความ 10
+[[pos:90]] ข้อความ 11
+[[pos:90]] ข้อความ 12
+[[pos:90]] ข้อความ 13
+[[pos:90]] ข้อความ 14
+[[pos:90]] ข้อความ 15
+[[pos:90]] ข้อความ 16
+[[pos:90]] ข้อความ 17
+[[pos:90]] ข้อความ 18
+[[pos:90]] ข้อความ 19
+[[pos:90]] ข้อความ 20
+[[pos:90]] ข้อความ 21
+[[pos:90]] ข้อความ 22
+[[pos:90]] ข้อความ 23
+[[pos:90]] ข้อความ 24
+[[pos:90]] ข้อความ 25
+[[pos:90]] ข้อความ 26
+[[pos:90]] ข้อความ 27
+[[pos:90]] ข้อความ 28
+[[pos:90]] ข้อความ 29
+[[pos:90]] ข้อความ 30
+[[pos:90]] ข้อความ 31
+$ playwright-cli click [data-testid=submit-send]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"ชุดต้องมี 1–30 รายการ"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] ข้อความ 1
+[[pos:90]] ข้อความ 2
+[[pos:90]] ข้อความ 3
+[[pos:90]] ข้อความ 4
+[[pos:90]] ข้อความ 5
+[[pos:90]] ข้อความ 6
+[[pos:90]] ข้อความ 7
+[[pos:90]] ข้อความ 8
+[[pos:90]] ข้อความ 9
+[[pos:90]] ข้อความ 10
+[[pos:90]] ข้อความ 11
+[[pos:90]] ข้อความ 12
+[[pos:90]] ข้อความ 13
+[[pos:90]] ข้อความ 14
+[[pos:90]] ข้อความ 15
+[[pos:90]] ข้อความ 16
+[[pos:90]] ข้อความ 17
+[[pos:90]] ข้อความ 18
+[[pos:90]] ข้อความ 19
+[[pos:90]] ข้อความ 20
+[[pos:90]] ข้อความ 21
+[[pos:90]] ข้อความ 22
+[[pos:90]] ข้อความ 23
+[[pos:90]] ข้อความ 24
+[[pos:90]] ข้อความ 25
+[[pos:90]] ข้อความ 26
+[[pos:90]] ข้อความ 27
+[[pos:90]] ข้อความ 28
+[[pos:90]] ข้อความ 29
+[[pos:90]] ข้อความ 30
+$ playwright-cli click [data-testid=submit-send]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"accepted"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก�
+ข้อความปกติ
+$ playwright-cli click [data-testid=submit-send]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"ข้อความต้องมีความยาว 1–500 ตัวอักษร"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] บรรทัดแรก
+
+บรรทัดที่สาม
+$ playwright-cli click [data-testid=submit-send]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"บรรทัดว่างไม่ได้รับอนุญาต"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก
+$ playwright-cli click [data-testid=submit-send]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"accepted"
+$ playwright-cli goto http://127.0.0.1:3430/submit
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli check [data-testid=submit-urgent]
+$ playwright-cli fill [data-testid=submit-text] [[pos:90]] ข้อความ 1
+[[pos:90]] ข้อความ 2
+[[pos:90]] ข้อความ 3
+[[pos:90]] ข้อความ 4
+[[pos:90]] ข้อความ 5
+[[pos:90]] ข้อความ 6
+$ playwright-cli click [data-testid=submit-send]
+- Page URL: http://127.0.0.1:3430/submit
+$ playwright-cli eval document.querySelector('[data-testid=submit-error]')?.textContent||'accepted'
+"ชุดด่วนมีได้ไม่เกิน 5 รายการ"
+$ playwright-cli goto http://127.0.0.1:3430/results
+- Page URL: http://127.0.0.1:3430/results
+$ playwright-cli eval document.querySelectorAll("[data-testid=result-row]").length
+32
+$ playwright-cli eval [...document.querySelectorAll("[data-testid=result-row]")].slice(0,2).map(r=>[r.dataset.item,r.dataset.status].join("/")).join(" | ")
+"1/OK | 30/OK"

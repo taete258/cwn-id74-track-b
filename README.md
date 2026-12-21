@@ -30,3 +30,7 @@ docker compose up -d --build
 - E2E ผ่านเว็บ: [E2E.md](hw/results/deploy/E2E.md) · GIF ใน [hw/evidence/gif/](hw/evidence/gif/)
 - ค่าใช้จ่าย: [cost.md](hw/results/cost.md) · คำชี้แจง timelapse: [K15-NOTE.md](hw/results/K15-NOTE.md)
 - หลักฐานสด: branch [`evidence-live`](https://github.com/taete258/cwn-id74-track-b/tree/evidence-live) · weights (LoRA adapter): Release `hw-final`
+
+## การทดสอบ (โหมดจำลอง)
+
+[Charters](hw/test/CHARTERS.md) · [Exploration](hw/test/EXPLORATION.md) · [Test Plan](hw/test/TEST-PLAN.md) · [Plan Review](hw/test/PLAN-REVIEW.md) · [Test Report](hw/test/TEST-REPORT.md) · [Bug Hunt](hw/test/BUG-HUNT.md) · สคริปต์ Playwright: [hw/test/e2e/](hw/test/e2e/) (`npm i && npx playwright test`) · GIF ราย Test Case: [hw/evidence/gif/](hw/evidence/gif/)

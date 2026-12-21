@@ -1,0 +1,15 @@
+{
+ "goal": "ตรวจไขว้ Test Plan ของ VoiceOfCustomer (แทร็ก B) ก่อนรันจริง",
+ "nodes": [
+  {
+   "id": "D3-plan-review",
+   "account": "cyolo1",
+   "kind": "review",
+   "difficulty": 3,
+   "cwd": "/workspace/hwB/review",
+   "board": false,
+   "timeout": 1500,
+   "prompt": "คุณคือผู้ตรวจ Test Plan อิสระ (ต่างค่ายจากผู้เขียนซึ่งเป็น Claude) อ่าน /workspace/hwB/review/TEST-PLAN.md เทียบกับ /workspace/hwB/review/REQUIREMENTS.md · /workspace/hwB/review/TEST-DATA.md · /workspace/hwB/ref/HW-README.md (หัวข้อ กติกากลาง · ระยะ D · ข้อกำหนดของเว็บเพื่อการตรวจ) และ /workspace/hwB/ref/PROBLEM.md (หัวข้อ 5 และ 9). ตรวจ: (1) Test Case ขั้นต่ำของ PROBLEM.md หัวข้อ 9 ครบไหม (2) ทุก FR และ BR (R1–R4, G1–G12) มี TC ไหม (3) ผลที่คาดของแต่ละ TC ถูกตามกติกาและค่าขอบไหม (คำนวณตัวเลขเองเช่น Retry-After, อัตราปกติ, R3) (4) ค่าขอบที่ขาด (5) Exit Criteria เป็นตัวเลขและวัดได้ไหม (6) ความเสี่ยงที่ทำให้ผลรันไม่น่าเชื่อถือ. ห้ามแก้ไฟล์ใด. ตอบเป็นภาษาไทย รูปแบบตาราง Markdown คอลัมน์: รหัส (PR-1, PR-2, ...) | ความรุนแรง (สูง/กลาง/ต่ำ) | TC หรือหัวข้อที่เกี่ยว | ปัญหา | ข้อเสนอแก้. ความรุนแรงสูง = ทำให้ผลที่คาดผิด ขาด TC ขั้นต่ำ หรือมี FR/BR ไม่มี TC. ปิดท้ายด้วยบรรทัด สรุป: สูง N · กลาง N · ต่ำ N"
+  }
+ ]
+}
