@@ -1,0 +1,16 @@
+{
+  "name": "voc-live-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live Training Dashboard and Playwright evidence capture scripts for VoiceOfCustomer",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "vast-shot": "node vast_shot.mjs",
+    "backcheck": "node backcheck.mjs",
+    "web-gif": "node web_gif.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

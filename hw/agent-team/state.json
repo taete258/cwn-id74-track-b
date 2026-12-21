@@ -1,0 +1,577 @@
+{
+ "run_id": "voc-20261218-094108",
+ "mode": "run",
+ "goal": "สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์",
+ "created": "2026-12-18T09:41:08+07:00",
+ "done": true,
+ "options": {
+  "per_account": 3,
+  "max_total": 8,
+  "timeout": 900,
+  "threshold": 80,
+  "gate_timeout": 1800,
+  "worker_budget": {},
+  "simulate_limit": []
+ },
+ "nodes": {
+  "B01": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "B01",
+    "depends_on": [],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B01 (1 ใน 13 บล็อก): โครง Docker Compose และ Next.js\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: docker-compose.yml, .env.example, .gitignore, logs/.gitkeep, web/package.json, web/package-lock.json, web/tsconfig.json, web/next.config.mjs, web/Dockerfile, web/.dockerignore, web/instrumentation.ts. nginx ใช้ template: mount ./nginx/nginx.conf ไปที่ /etc/nginx/templates-main/nginx.conf.template แล้วตั้ง NGINX_ENVSUBST_TEMPLATE_DIR=/etc/nginx/templates-main, NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx, NGINX_ENVSUBST_FILTER=^(AI_API_KEY|STUDENT_TAG)$ และส่ง env 2 ตัวนี้ให้ nginx. ใช้ Next.js 15.5.31 (ตรึงรุ่นตรงตัว) App Router + TypeScript + pg + zod เท่าที่จำเป็น ไม่ใช้ ORM หรือ message broker ตรึงรุ่นของ image และ package. CSS ธรรมดา ไม่ต้องมี Tailwind. web ผูก 127.0.0.1:3430 · db ใช้ named volume + healthcheck · web รอ db healthy · เปิดครั้งแรกสร้างตารางและ seed เองจาก instrumentation.ts ซึ่งเรียก migrate() ใน lib/db.ts แล้ว startDispatcher() ใน lib/dispatcher.ts (import แบบ dynamic เฉพาะ NEXT_RUNTIME=nodejs; 2 ไฟล์นั้นบล็อก B03 และ B06 เขียน). web mount ./prompt:/app/prompt:ro และตั้ง SYSTEM_PROMPT_FILE=/app/prompt/system.txt. nginx mount ./logs:/var/log/nginx · mock-ai build จาก ./mock-ai ด้วย env PORT=8001 (mock-ai-0) และ 8002 (mock-ai-1), MOCK_DELAY_MS, AI_API_KEY. commit สำหรับ build-stamp: mount ../../.git:/repo-git:ro ให้ web อ่าน HEAD ตอนรัน (รองรับ ref, packed-refs, detached) มี GIT_COMMIT แทนได้. env เพิ่มที่ต้องมีค่าตั้งต้นใช้ได้ทันที: DATABASE_URL, AI_BASE_URL=http://nginx:8080, AI_API_KEY=mock-only-key, AI_MODEL=voc, TELEMETRY_URL ว่าง, VAST_INSTANCE_ID ว่าง, DISPATCHER_WORKERS=8, APP_PASSWORD ว่าง (โหมด gpu ต้องตั้ง).\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/docker-compose.yml (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): มี 5 service ชื่อ web db nginx mock-ai-0 mock-ai-1 · เว็บพอร์ต 3430 · .env.example ครบตามโจทย์ · npm install ใน web/ ผ่านและมี package-lock.json\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ docker-compose.yml) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "cyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [],
+   "planned": "cyolo1",
+   "started": "2026-12-18T09:41:11+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "เขียนไฟล์ B01 ครบทั้ง 11 ไฟล์ตามรายการ ตรวจพบ 5 services และพอร์ตเว็บ 3430; `docker compose config` และ `npm install` ผ่าน — ผ่านเกณฑ์ที่กำหนด",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B01.md",
+   "ended": "2026-12-18T09:43:08+07:00",
+   "duration_s": 116.3,
+   "review": null
+  },
+  "B02": {
+   "status": "ok",
+   "spec": "gyolo",
+   "kind": "image",
+   "type": "image",
+   "pinned": false,
+   "difficulty": 1,
+   "spec_node": {
+    "id": "B02",
+    "depends_on": [],
+    "difficulty": 1,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "type": "image",
+    "account": "gyolo",
+    "path": "/workspace/plans/voc/app/web/public/logo.png",
+    "prompt": "โลโก้ VoiceOfCustomer. โลโก้แบบ flat icon ของเว็บแยกอารมณ์ข้อความลูกค้าจากโซเชียล รูปกล่องข้อความแชตซ้อนกับหน้าปัดเข็มวัด สีม่วงเข้มกับเขียวมิ้นต์ พื้นเรียบ (ภาพสำหรับโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์) เงื่อนไขที่ต้องครบ: PNG สี่เหลี่ยมจัตุรัส รูปกล่องข้อความแชตกับหน้าปัดอารมณ์ อ่านออกเมื่อย่อเหลือ 32 px ไม่มีตัวหนังสือ",
+    "board": true
+   },
+   "depends_on": [],
+   "planned": "gyolo1",
+   "started": "2026-12-18T09:41:11+07:00",
+   "account": "gyolo1",
+   "model": "gemini-4-hydrogen-medium",
+   "effort": "medium",
+   "value": "/workspace/plans/voc/app/web/public/logo.png",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B02.md",
+   "ended": "2026-12-18T09:42:17+07:00",
+   "duration_s": 65.9,
+   "review": "PNG ตรวจ signature แล้ว: /workspace/plans/voc/app/web/public/logo.png"
+  },
+  "B03": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "B03",
+    "depends_on": [
+     "B01"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B03 (1 ใน 13 บล็อก): Schema, migration และบัญชีทดสอบ\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/db.ts (pool, tx helper, migrate), web/lib/schema.ts (SQL เป็น string เพื่อให้ติดไปกับ build), web/lib/password.ts (scrypt ของ node:crypto). รายการเก็บข้อความ (text) และลำดับในชุด item_no เริ่มที่ 1 · original_status เขียนครั้งเดียว · overrides เพิ่มได้อย่างเดียว · index ตาม DESIGN.md หัวข้อ 2 · migrate ใช้ advisory lock กันรันซ้อน. โหมด mock รหัสผ่าน Hw-test-pass · โหมด gpu ใช้ APP_PASSWORD และต้องหยุดพร้อมข้อความชัดเจนถ้าไม่ตั้ง.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/web/lib/db.ts (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): ตารางครบตาม ER ใน DESIGN.md · migrate() เรียกซ้ำได้ · มี 4 บัญชีและ 2 หน่วยงาน (U1 ทีม Facebook, U2 ทีม LINE) · npx tsc --noEmit ไม่มี error จากไฟล์ของบล็อกนี้\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/docker-compose.yml (ผลของ B01: โครง Docker Compose และ Next.js)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ web/lib/db.ts) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "cyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B01"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-18T09:43:09+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "สร้างครบแล้ว: [db.ts](/workspace/plans/voc/app/web/lib/db.ts), [schema.ts](/workspace/plans/voc/app/web/lib/schema.ts), [password.ts](/workspace/plans/voc/app/web/lib/password.ts) มีตารางตาม ER, migration พร้อม advisory lock, บัญชีทดสอบ 4 บัญชี และ hash แบบ scrypt\n\nเกณฑ์ TypeScript ยังไม่ผ่านทั้งโปรเจกต์: `npx tsc --noEmit` พบ `web/instrumentation.ts` อ้างถึง `./lib/dispatcher` ที่ยังไม่มี; ไม่มี error จากไฟล์บล็อกนี้",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B03.md",
+   "ended": "2026-12-18T09:44:39+07:00",
+   "duration_s": 90.4,
+   "review": null
+  },
+  "B04": {
+   "status": "ok",
+   "spec": "any",
+   "kind": null,
+   "type": "review",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "B04",
+    "depends_on": [
+     "B01"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B04 (1 ใน 13 บล็อก): กติกา R1–R4 · G1–G12 · BUG_MODE\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/rules.ts (ฟังก์ชันล้วน ไม่แตะฐานข้อมูล), web/tests/rules.test.ts (node:test ที่ package.json รองรับ). สเปกบั๊กอยู่ที่ /workspace/hwB/secret/BUGS-SECRET.md อ่านได้เฉพาะบล็อกนี้ ห้ามคัดลอกเนื้อหาไป board, log หรือไฟล์อื่น. ไฟล์ test ทดสอบเฉพาะโหมดปกติ ห้ามมี test ของ BUG_MODE. export: parseBatch(text) แยกบรรทัดด้วย \\n (ตัด \\r) คืนรายการข้อความหรือเหตุผลที่ปฏิเสธ (บรรทัดว่างรวมบรรทัดว่างท้ายสุดปฏิเสธทั้งชุด), validateBatch(n, urgent), bodyLength(text, mode) (โหมด mock ไม่นับส่วนนำ [[label:pct]] + ช่องว่าง 1 ตัว), lengthL(text, mode) หลังตัดช่องว่างหัวท้าย, evaluateStatus({label, conf_pct} | null, L), confPctFromLogprobs(content, tokens) ตาม DESIGN.md หัวข้อ 5 (exp ผลรวม logprob ของ token ที่ทับช่วงตัวอักษรของค่า label แล้ว floor ×100), parseModelAnswer(rawText) คืน label ตัวพิมพ์เล็กตัดช่องว่าง หรือ null เมื่อ JSON แปลงไม่ได้, admission(pending,n,urgent) คืน retryAfter, pickUrgent(urgentWaiting,normalWaiting,streak), MAX_ATTEMPTS, validateReason(text), okRateTenths(ok,warn,alert) คืนจำนวนเต็มหรือ null, formatRate, isRed(tenths) (< 60.0), CSV_COLUMNS, canAccess(role,page). เทียบร้อยละด้วยจำนวนเต็ม ปัดครึ่งขึ้น.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/web/lib/rules.ts (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): ค่าขอบทุกจุดใน REQUIREMENTS.md หัวข้อ 2 และ PROBLEM.md หัวข้อ 5 ถูก · BUG_MODE=1 ผิดครบ 3 ข้อตาม BUGS-SECRET.md เฉพาะที่ค่าขอบ · npm test ผ่าน · ไม่มีคำใบ้ของบั๊กนอก rules.ts\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/docker-compose.yml (ผลของ B01: โครง Docker Compose และ Next.js)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ web/lib/rules.ts) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "type": "review",
+    "worker": "cyolo",
+    "reviewer": "gyolo",
+    "criteria": "ค่าขอบทุกจุดใน REQUIREMENTS.md หัวข้อ 2 และ PROBLEM.md หัวข้อ 5 ถูก · BUG_MODE=1 ผิดครบ 3 ข้อตาม BUGS-SECRET.md เฉพาะที่ค่าขอบ · npm test ผ่าน · ไม่มีคำใบ้ของบั๊กนอก rules.ts · มีครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน · ไฟล์ /workspace/plans/voc/app/web/lib/rules.ts มีอยู่จริงและตรงโจทย์ (เปิดไฟล์ตรวจเอง)",
+    "max_rounds": 3,
+    "review_difficulty": 3,
+    "account": "any",
+    "board": true
+   },
+   "depends_on": [
+    "B01"
+   ],
+   "started": "2026-12-18T09:43:09+07:00",
+   "account": "gyolo1",
+   "model": "gemini-4-hydrogen-medium",
+   "effort": "medium",
+   "rounds": 1,
+   "value": "เขียน `web/lib/rules.ts`, `web/tests/rules.test.ts` และเพิ่มคำสั่งทดสอบใน `web/package.json`; `npm test` ผ่าน 8/8 และตรวจรายชื่อไฟล์ครบแล้ว",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B04.md",
+   "ended": "2026-12-18T09:47:09+07:00",
+   "duration_s": 240.8,
+   "review": "APPROVED รอบ 1 โดย gyolo1"
+  },
+  "B09": {
+   "status": "ok",
+   "spec": "gyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "B09",
+    "depends_on": [
+     "B01"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B09 (1 ใน 13 บล็อก): เตรียมข้อมูล prompt และเทรน QLoRA\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: prompt/system.txt, ai/train/prepare_data.py, ai/train/train.py, ai/train/finish_train.py, ai/train/common.py, ai/train/test_common.py, ai/train/requirements.txt. ดูโค้ดบทเรียนที่ /workspace/hwB/ref/lab3/ (แก้ตาม HW-README.md: warmup_steps แทน warmup_ratio และไม่ตั้ง HF_HUB_OFFLINE ตอนเทรน). รันบนเครื่องที่เช่าเท่านั้น เขียนผลลง ~/hw/results/train/ ขณะรัน รูปแบบทุกไฟล์ตาม HW-README.md หัวข้อ 'รูปแบบของไฟล์ผล'. prompt/system.txt: system prompt ภาษาไทยสั้น ให้ตอบ JSON 1 ก้อน {\"label\": \"pos|neu|neg|q\"} อย่างเดียว ใช้ชุดเดียวกันทั้งเทรน Baseline โมเดลที่เทรน และ serving · prepare เขียน results/train/prompt.md จากไฟล์นี้. prepare: โหลด pythainlp/wisesight_sentiment (HF_TOKEN จาก env ถ้ามี ไม่พิมพ์ค่า) · เลือกแถวด้วยสูตรใน PROBLEM.md หัวข้อ 2 ตรงตัวอักษร · ตรวจจำนวน 21628/2404 ก่อนเลือก · ห้ามโหลดหรืออ่าน split test · ตัด 500 ตัวอักษร · split.json มีเลขแถวและ sha256 ของข้อความ · DATA-CARD.md นับจากข้อมูลจริงแยก 4 คลาส. train: Qwen/Qwen3-4B-Instruct-2507 + QLoRA หรือ LoRA (บันทึก method lora_rank epochs batch_size learning_rate ใน train-config.json) · loss เฉพาะส่วนคำตอบ · seed ตามสูตรจาก env NONCE · train-log.csv 1 บรรทัดต่อ optimizer step จริง flush ทุกบรรทัด · val-log.csv 1 บรรทัดต่อ epoch โดย val_metric = macro_f1 บน validation 800 ด้วย greedy max_tokens 16 · หยุดเองก่อนครบ 45 นาที (ปรับได้ด้วย env) · ts_utc อยู่ในช่วง PHASE=train. เก็บ adapter ที่ ~/hw/results/train/adapter/ แล้วสร้าง ~/hw/results/train/weights/adapter.tar.gz. finish: curves.png จาก log จริง · model-card.json มี sha256 และ bytes ของ adapter.tar.gz. มีโหมด --smoke ใช้โมเดลเล็กและข้อมูลน้อยสำหรับซ้อม เขียนไปโฟลเดอร์อื่นที่ไม่ใช่ ~/hw/results.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/ai/train/train.py (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): มี prompt/system.txt prepare_data.py train.py finish_train.py · python3 -m py_compile ผ่าน · test ของสูตร seed การเลือกแถว การตัด 500 ตัวอักษร และการเขียน log ผ่านโดยไม่ต้องมี GPU\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/docker-compose.yml (ผลของ B01: โครง Docker Compose และ Next.js)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ ai/train/train.py) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "gyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B01"
+   ],
+   "planned": "gyolo1",
+   "started": "2026-12-18T09:43:08+07:00",
+   "account": "gyolo1",
+   "model": "gemini-4-hydrogen-medium",
+   "effort": "medium",
+   "value": "สร้างครบ 7 ไฟล์: [system.txt](file:///workspace/plans/voc/app/prompt/system.txt), [common.py](file:///workspace/plans/voc/app/ai/train/common.py), [prepare_data.py](file:///workspace/plans/voc/app/ai/train/prepare_data.py), [train.py](file:///workspace/plans/voc/app/ai/train/train.py), [finish_train.py](file:///workspace/plans/voc/app/ai/train/finish_train.py), [test_common.py](file:///workspace/plans/voc/app/ai/train/test_common.py), [requirements.txt](file:///workspace/plans/voc/app/ai/train/requirements.txt)\nผ่านเกณฑ์เสร็จครบ: `python3 -m py_compile` ผ่านทุกไฟล์ และ `python3 -m unittest discover -s /workspace/plans/voc/app/ai/train -p \"test_*.py\" -v` ผ่าน 7/7 tests โดยไม่ต้องใช้ GPU",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B09.md",
+   "ended": "2026-12-18T09:45:07+07:00",
+   "duration_s": 119.5,
+   "review": null
+  },
+  "B05": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "B05",
+    "depends_on": [
+     "B01"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B05 (1 ใน 13 บล็อก): ตัวประมวลผลจำลองและ NGINX โหมดจำลอง\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: mock-ai/server.js (node:http ไม่มี dependency), mock-ai/server.test.js, mock-ai/package.json, mock-ai/Dockerfile, nginx/nginx.conf. API contract ตาม DESIGN.md หัวข้อ 5 และ 7.3: POST /v1/chat/completions แบบ OpenAI/vLLM ตอบ choices[0].message.content = '{\"label\": \"neg\"}' พร้อม choices[0].logprobs.content แยก token ให้มี token ที่เป็นค่า label และ logprob = ln((pct+0.5)/100) (pct 100 ส่ง 0) · usage · header X-Request-Id 32 ตัวฐาน 16 และ X-Upstream. stream: true ตอบ SSE chunk ทีละ token จนถึง data: [DONE] และ usage เมื่อมี stream_options.include_usage. upstream 2 ตัวพอร์ต mock-ai-0:8001 และ mock-ai-1:8002. NGINX ต้องเริ่มได้และกู้คืนได้เมื่อ mock ตัวหนึ่งหยุดหรือเปิดใหม่ (zone + resolver 127.0.0.11 + server ... resolve ใน NGINX รุ่น ≥ 1.27.3) · proxy_buffering off · ห้าม retry เมื่อ upstream ตอบ 500 · คำขอ key ผิดตอบ 401. ใน location ที่ proxy ต้องมี proxy_hide_header X-Request-Id และ proxy_hide_header X-Upstream เพื่อให้ header ที่ Dispatcher ได้เป็นของ NGINX ชุดเดียว (ตรงกับ nginx_access.log). ห้ามใส่ key ตรง ๆ ใน conf: nginx/nginx.conf เป็น template ที่ docker-compose.yml ของ B01 แทนค่าด้วย envsubst เฉพาะตัวแปร AI_API_KEY กับ STUDENT_TAG โดยไม่ทำลายตัวแปรของ NGINX.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/nginx/nginx.conf (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): mock ตอบ chat completions ตามส่วนนำ · logprobs ให้ conf_pct กลับมาตรงค่าเดิม · poison 500 ทุกครั้ง · fail2 500 เมื่อ X-Attempt เป็น 1 หรือ 2 · รองรับ stream: true · NGINX ใช้ least_conn + Failover + log_format hw · มี test ของ mock ผ่าน\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/docker-compose.yml (ผลของ B01: โครง Docker Compose และ Next.js)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ nginx/nginx.conf) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "cyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B01"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-18T09:43:09+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "เขียนครบทั้ง 5 ไฟล์ใน `mock-ai/` และ `nginx/nginx.conf`; `npm test`, Compose config และ NGINX syntax check ผ่าน",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B05.md",
+   "ended": "2026-12-18T09:47:13+07:00",
+   "duration_s": 244.1,
+   "review": null
+  },
+  "B10": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "B10",
+    "depends_on": [
+     "B01"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B10 (1 ใน 13 บล็อก): Serving vLLM บน 2 GPU และ NGINX 3 แบบ\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: ai/serve/cluster.sh, ai/serve/fake_vllm.py, ai/serve/nginx.conf (c3), ai/serve/nginx_c1.conf, ai/serve/nginx_c2.conf, ai/serve/stats.py, ai/serve/test_serve.py, ai/serve/requirements.txt. ต่อยอดจาก /workspace/hwB/ref/lab7/ แต่แก้ log_format, path และพอร์ตตามโจทย์. vLLM 1 replica ต่อ GPU: พอร์ต 8001 (CUDA_VISIBLE_DEVICES=0) และ 8002 (=1) ผูก 127.0.0.1 · --enable-lora --lora-modules voc=~/hw/results/train/adapter · Baseline เรียกด้วยชื่อโมเดลตั้งต้น · c1: 8001 --max-num-seqs 1 · c2: 8001 --max-num-seqs 256 · c3: 8001 + 8002 · --gpu-memory-utilization 0.90 · health check เรียก upstream ตรงไม่ผ่าน NGINX · ปิดแล้วตรวจว่าไม่มี VLLM::EngineCore ค้างบน GPU นั้น. NGINX: least_conn · proxy_buffering off · proxy_next_upstream error timeout non_idempotent · max_fails=1 fail_timeout=30s · proxy_hide_header X-Request-Id และ X-Upstream แล้ว add_header ของ NGINX เอง · upstream เขียนเป็น 127.0.0.1:พอร์ต · access_log ไฟล์เดียวต่อเนื่องที่ ~/hw/results/serving/nginx_access.log ทุกแบบ ห้ามตัดหรือหมุนไฟล์ตอนสลับแบบ (ใช้ reload) · error_log ตามโจทย์ · key อยู่ในไฟล์ include นอก repository · คำขอที่ถูกปฏิเสธก่อนถึง upstream เขียนแยก nginx_rejected.log. fake_vllm.py: จำลอง /v1/chat/completions ทั้งไม่สตรีมและสตรีม (SSE + usage + [DONE]) และ /health ใช้แทน vLLM ด้วย cluster.sh up <mode> --fake. stats.py: HTTP 127.0.0.1:8090 อ่าน nginx_access.log แบบ tail แล้วคืน JSON {upstreams:[{upstream,count,last_ok_at,last_fail_at}]} รองรับหลายที่อยู่คั่นจุลภาค.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/ai/serve/cluster.sh (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): cluster.sh เปิดได้ 3 แบบ c1 c2 c3 และหยุดเฉพาะกลุ่ม GPU 1 ได้ · มีตัวจำลอง vLLM (fake) ที่ทดสอบได้โดยไม่มี GPU รวม stream · nginx -t ผ่านทั้ง 3 ไฟล์ · test ผ่าน\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/docker-compose.yml (ผลของ B01: โครง Docker Compose และ Next.js)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ ai/serve/cluster.sh) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "cyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B01"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-18T09:43:09+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "high",
+   "value": "เขียนครบ 8 ไฟล์ใน [ai/serve](/workspace/plans/voc/app/ai/serve); offline tests ผ่าน และ `nginx -t` ผ่านทั้ง 3 configs. ยังไม่ได้ทดลองเปิด vLLM จริงบน GPU",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B10.md",
+   "ended": "2026-12-18T09:50:01+07:00",
+   "duration_s": 412.6,
+   "review": null
+  },
+  "B11": {
+   "status": "ok",
+   "spec": "any",
+   "kind": null,
+   "type": "review",
+   "pinned": false,
+   "difficulty": 4,
+   "spec_node": {
+    "id": "B11",
+    "depends_on": [
+     "B09",
+     "B10"
+    ],
+    "difficulty": 4,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 3600,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B11 (1 ใน 13 บล็อก): วัดคุณภาพ · ยิงโหลดแบบสตรีม · Failover · ตัวตรวจ K\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: ai/eval/run_eval.py, ai/eval/metrics.py, ai/eval/selfcheck.py, ai/eval/test_eval.py, ai/loadgen/loadgen.py, ai/loadgen/failover.py, ai/loadgen/summarize.py, ai/loadgen/test_loadgen.py. ใช้ asyncio + httpx หรือ aiohttp. ทำตาม HW-README.md หัวข้อ การวัดคุณภาพ · การวัด Serving (คอลัมน์แทร็ก B) · รูปแบบของไฟล์ผล · K1-K15 ตรงทุกตัวอักษร และ PROBLEM.md หัวข้อ 6–8. run_eval: ข้อความ = ไฟล์ <id>.txt (UTF-8 ตัด 500 ตัวอักษร) หรือ validation จาก split.json · ORDER จาก NONCE · พร้อมกัน 4 · 1 คำขอต่อรายการ ไม่ส่งซ้ำ · ผ่าน NGINX ด้วย system prompt จาก prompt/system.txt temperature 0 max_tokens 16 logprobs · เก็บ raw text และ logprobs ทุกบรรทัด answer คำนวณซ้ำจาก raw ได้ · error ให้ answer null · เขียนต่อท้ายทันที · ปฏิเสธการเขียนทับไฟล์ที่มีอยู่ · เลือก Baseline หรือโมเดลที่เทรนด้วยชื่อโมเดล. metrics: macro_f1 recall_neg accuracy_pct ตามสูตรในโจทย์ ทดสอบด้วยตัวอย่าง 8 ข้อความในโจทย์ให้ได้ 0.683 · 0.667 · 62.5. loadgen: closed-loop ขั้น N ของแทร็ก B warm-up 10 + วัด 60 วินาที กติกาหยุด · stream: true + stream_options.include_usage · t_start, t_first (chunk แรกที่มีข้อความ), t_end · completion_tokens จาก usage · stream_broken · error ตามนิยามแทร็ก B · request_id และ x_upstream จาก header ที่ได้รับ · เวลา UTC มิลลิวินาที. failover: N_f, 90 วินาที, หยุดกลุ่ม GPU 1 (พอร์ต 8002) ด้วย cluster.sh ที่วินาที 30 นับ error และ stream_broken แยก 3 ช่วง. summarize: nearest-rank ttft_p95_ms speed_p5_tps tokens_per_s ใช้ run แรก. selfcheck: ตรวจ K1 K2 K5 K6 K7 K8 K9 K10 K11 K15 จากไฟล์จริง รายงาน PASS/FAIL/ยังไม่มีไฟล์ ห้ามแก้ไฟล์. ไฟล์ทดลองทั้งหมดอยู่ใน temp dir.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/ai/loadgen/loadgen.py (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): รันครบวงจรกับ fake_vllm ผ่าน NGINX หรือ proxy จำลองได้ · summary คำนวณตรงกับนิยามแทร็ก B ในโจทย์ · selfcheck จับไฟล์ที่ผิดได้ · test ผ่าน\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/ai/train/train.py (ผลของ B09: เตรียมข้อมูล prompt และเทรน QLoRA)\n- /workspace/plans/voc/app/ai/serve/cluster.sh (ผลของ B10: Serving vLLM บน 2 GPU และ NGINX 3 แบบ)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ ai/loadgen/loadgen.py) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "type": "review",
+    "worker": "gyolo",
+    "reviewer": "cyolo",
+    "criteria": "รันครบวงจรกับ fake_vllm ผ่าน NGINX หรือ proxy จำลองได้ · summary คำนวณตรงกับนิยามแทร็ก B ในโจทย์ · selfcheck จับไฟล์ที่ผิดได้ · test ผ่าน · มีครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน · ไฟล์ /workspace/plans/voc/app/ai/loadgen/loadgen.py มีอยู่จริงและตรงโจทย์ (เปิดไฟล์ตรวจเอง)",
+    "max_rounds": 3,
+    "review_difficulty": 4,
+    "account": "any",
+    "board": true
+   },
+   "depends_on": [
+    "B09",
+    "B10"
+   ],
+   "started": "2026-12-18T09:50:02+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "xhigh",
+   "rounds": 3,
+   "value": "กำลังรันการตรวจสอบไฟล์ `py_compile` และชุดทดสอบ `unittest` ทั้งหมดสำหรับ `ai/eval/` และ `ai/loadgen/` แล้วจะรายงานผลเมื่อเสร็จสิ้นครับ\nกำลังรอผลการรัน `py_compile` และ `unittest` หลังปรับปรุง `ProxyHandler` ให้เรียบร้อยครับ\nแก้ไข [loadgen.py](file:///workspace/plans/voc/app/ai/loadgen/loadgen.py) และ [test_loadgen.py](file:///workspace/plans/voc/app/ai/loadgen/test_loadgen.py) (โดยคงครบทั้ง 8 ไฟล์: [metrics.py](file:///workspace/plans/voc/app/ai/eval/metrics.py), [run_eval.py](file:///workspace/plans/voc/app/ai/eval/run_eval.py), [selfcheck.py](file:///workspace/plans/voc/app/ai/eval/selfcheck.py), [test_eval.py](file:///workspace/plans/voc/app/ai/eval/test_eval.py), [loadgen.py](file:///workspace/plans/voc/app/ai/loadgen/loadgen.py), [failover.py](file:///workspace/plans/voc/app/ai/loadgen/failover.py), [summarize.py](file:///workspace/plans/voc/app/ai/loadgen/summarize.py), [test_loadgen.py](file:///workspace/plans/voc/app/ai/loadgen/test_loadgen.py))\nผ่านเกณฑ์เสร็จแล้ว: `py_compile` ผ่านครบ และ `unittest` ผ่าน 17/17 (9/9 ใน `ai/eval` และ 8/8 ใน `ai/loadgen` รวมถึงทดสอบการส่งต่อ SSE แบบ chunked ทีละบรรทัดเพื่อยืนยัน `t_first`/`t_end` และลำดับ `ORDER[(u + j) % len(ORDER)]` ตาม `HW-README.md`)",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B11.md",
+   "ended": "2026-12-18T10:17:50+07:00",
+   "duration_s": 1668.4,
+   "review": "APPROVED รอบ 3 โดย cyolo1"
+  },
+  "B12": {
+   "status": "ok",
+   "spec": "gyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "B12",
+    "depends_on": [
+     "B09",
+     "B10"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B12 (1 ใน 13 บล็อก): Live Training Dashboard และตัวจับภาพ\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: dashboard/server.py (stdlib), dashboard/index.html (ไม่โหลดอะไรจากอินเทอร์เน็ต), dashboard/agent.py (รันบนเครื่องที่เช่า คืน JSON: nvidia-smi, ท้าย train-log/val-log, จำนวนบรรทัดและ error และต่อ upstream ของไฟล์ predictions, PHASE, sha ของ ~/evidence), dashboard/capture.mjs, dashboard/vast_shot.mjs, dashboard/backcheck.mjs, dashboard/web_gif.mjs, dashboard/make_video.sh, dashboard/package.json, dashboard/README.md. ทำตาม HW-README.md หัวข้อ ขั้นที่ 4 · 6 · 7. ช่องตัวชี้วัดบน validation แสดง macro_f1 จาก val-log.csv. capture: JPEG quality 70 กว้าง 1280 ไม่เกิน 150 KB ชื่อ train_0001.jpg / eval_0001.jpg · ส่งขึ้นเครื่องที่เช่าด้วย scp ทันทีผ่านไฟล์ชั่วคราวแล้ว mv · ลองส่งซ้ำได้ · จับเฉพาะเมื่อ PHASE เป็น train หรือ eval และหยุดเมื่อเปลี่ยนช่วง · เลขภาพต่อเนื่อง. vast_shot: ใช้ storage state จาก path นอก repository (env) ฉีด CSS/JS เบลออีเมล ยอดเงิน API key ก่อนจับ ถ้าหาตำแหน่งเบลอไม่พบให้ไม่บันทึกภาพและแจ้ง error. backcheck: วิดีโอ ≤ 60 วินาที Billing → Instances มีนาฬิกา UTC และ nonce ซ้อนมุมจอ. web_gif: อัดหน้าเว็บเป็น GIF 10 fps กว้าง 960 ≤ 20 วินาที ≤ 3 MB. ห้ามแสดงตัวเลขสมมติ ถ้าไม่มีข้อมูลให้เขียนว่า 'ยังไม่มีข้อมูล'.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/dashboard/server.py (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): หน้า 1280×720 มี 4 ช่องและมุมจอครบตามโจทย์ · capture.mjs จับทุก 20 วินาทีแบบไม่สะสมความคลาดเคลื่อน · เบลอก่อนจับทุกภาพ · ทดสอบกับไฟล์ตัวอย่างใน temp dir ได้\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/ai/train/train.py (ผลของ B09: เตรียมข้อมูล prompt และเทรน QLoRA)\n- /workspace/plans/voc/app/ai/serve/cluster.sh (ผลของ B10: Serving vLLM บน 2 GPU และ NGINX 3 แบบ)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ dashboard/server.py) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "gyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B09",
+    "B10"
+   ],
+   "planned": "gyolo1",
+   "started": "2026-12-18T09:50:02+07:00",
+   "account": "gyolo1",
+   "model": "gemini-4-hydrogen-medium",
+   "effort": "medium",
+   "value": "เขียนไฟล์ครบทั้ง 10 ไฟล์ใน `/workspace/plans/voc/app/dashboard/` (ไฟล์หลัก [server.py](file:///workspace/plans/voc/app/dashboard/server.py), [agent.py](file:///workspace/plans/voc/app/dashboard/agent.py), [index.html](file:///workspace/plans/voc/app/dashboard/index.html), [capture.mjs](file:///workspace/plans/voc/app/dashboard/capture.mjs), [vast_shot.mjs](file:///workspace/plans/voc/app/dashboard/vast_shot.mjs), [backcheck.mjs](file:///workspace/plans/voc/app/dashboard/backcheck.mjs), [web_gif.mjs](file:///workspace/plans/voc/app/dashboard/web_gif.mjs), [make_video.sh](file:///workspace/plans/voc/app/dashboard/make_video.sh), [package.json](file:///workspace/plans/voc/app/dashboard/package.json), [README.md](file:///workspace/plans/voc/app/dashboard/README.md)) และผ่านการตรวจ syntax กับการทดสอบ `agent.py` + `server.py` ด้วยไฟล์ตัวอย่างใน temp dir แล้ว (หมายเหตุ: สคริปต์ Playwright และ `make_video.sh` ผ่าน syntax check แล้ว แต่ในสภาพแวดล้อมนี้ยังไม่ได้ติดตั้ง `playwright` และ `ffmpeg` จึงยังไม่ได้รันจับภาพ/รวมวิดีโอจริง).",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B12.md",
+   "ended": "2026-12-18T09:53:02+07:00",
+   "duration_s": 180.2,
+   "review": null
+  },
+  "B06": {
+   "status": "ok",
+   "spec": "any",
+   "kind": null,
+   "type": "review",
+   "pinned": false,
+   "difficulty": 4,
+   "spec_node": {
+    "id": "B06",
+    "depends_on": [
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "difficulty": 4,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B06 (1 ใน 13 บล็อก): Dispatcher: 4:1 · ลองซ้ำ · telemetry\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/dispatcher.ts, web/lib/ai-client.ts, web/lib/telemetry.ts, web/tests/dispatcher.test.ts (ทดสอบส่วนที่ไม่ต้องมีฐานข้อมูล). ทำตาม DESIGN.md หัวข้อ 6 ทุกข้อ. ai-client ส่ง chat completions แบบไม่สตรีมตาม DESIGN.md หัวข้อ 5 (model จาก AI_MODEL, system prompt จาก SYSTEM_PROMPT_FILE อ่านครั้งเดียวต่อ process, temperature 0, max_tokens 16, logprobs true, top_logprobs 1) + Bearer + X-Attempt timeout 60 วินาที · เก็บ raw = {text, logprobs} ตามที่ได้รับ · answer = {label, conf_pct} คิดด้วยฟังก์ชันจาก lib/rules.ts · JSON แปลงไม่ได้นับเป็นไม่สำเร็จ 1 ครั้งตาม G5 · x_upstream และ x_request_id จาก header ที่ได้รับ ไม่สร้างเอง. startDispatcher ต้องเริ่มได้ครั้งเดียวต่อ process (globalThis) · เปิดใหม่แล้วกู้รายการ PROCESSING ตาม DESIGN.md. telemetry: โหมด mock นับจาก X-Upstream ของทุกคำตอบ รวมกรณีหลายที่อยู่ · โหมด gpu อ่าน TELEMETRY_URL (JSON {upstreams:[{upstream,count,last_ok_at,last_fail_at}]}) รวมเป็นแถวต่อพอร์ต · กติกา up/down ตามโจทย์. export: startDispatcher(), setPaused(bool), resetAll(), getTelemetry().\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/web/lib/dispatcher.ts (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): การหยิบเป็นทีละรายการใน transaction เดียว · ด่วนติดกันไม่เกิน 4 เมื่อมีปกติรอ · attempts ไม่เกิน 3 แม้ process ดับ · reset และ pause ไม่ทำให้ผลเก่าเขียนทับ · npx tsc --noEmit ผ่านในไฟล์ของบล็อกนี้\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/web/lib/db.ts (ผลของ B03: Schema, migration และบัญชีทดสอบ)\n- /workspace/plans/voc/app/web/lib/rules.ts (ผลของ B04: กติกา R1–R4 · G1–G12 · BUG_MODE)\n- /workspace/plans/voc/app/nginx/nginx.conf (ผลของ B05: ตัวประมวลผลจำลองและ NGINX โหมดจำลอง)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ web/lib/dispatcher.ts) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "type": "review",
+    "worker": "cyolo",
+    "reviewer": "gyolo",
+    "criteria": "การหยิบเป็นทีละรายการใน transaction เดียว · ด่วนติดกันไม่เกิน 4 เมื่อมีปกติรอ · attempts ไม่เกิน 3 แม้ process ดับ · reset และ pause ไม่ทำให้ผลเก่าเขียนทับ · npx tsc --noEmit ผ่านในไฟล์ของบล็อกนี้ · มีครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน · ไฟล์ /workspace/plans/voc/app/web/lib/dispatcher.ts มีอยู่จริงและตรงโจทย์ (เปิดไฟล์ตรวจเอง)",
+    "max_rounds": 3,
+    "review_difficulty": 4,
+    "account": "any",
+    "board": true
+   },
+   "depends_on": [
+    "B03",
+    "B04",
+    "B05"
+   ],
+   "started": "2026-12-18T09:47:13+07:00",
+   "account": "gyolo1",
+   "model": "gemini-4-hydrogen-high",
+   "effort": "high",
+   "rounds": 2,
+   "value": "เขียนครบ [dispatcher.ts](/workspace/plans/voc/app/web/lib/dispatcher.ts), [ai-client.ts](/workspace/plans/voc/app/web/lib/ai-client.ts), [telemetry.ts](/workspace/plans/voc/app/web/lib/telemetry.ts) และ [dispatcher.test.ts](/workspace/plans/voc/app/web/tests/dispatcher.test.ts); ผ่าน `npx tsc --noEmit` และ `npm test` 14/14 — เกณฑ์ B06 ผ่าน",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B06.md",
+   "ended": "2026-12-18T10:13:40+07:00",
+   "duration_s": 1587.2,
+   "review": "APPROVED รอบ 2 โดย gyolo1"
+  },
+  "B07": {
+   "status": "ok",
+   "spec": "gyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "B07",
+    "depends_on": [
+     "B03",
+     "B04",
+     "B06"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B07 (1 ใน 13 บล็อก): API ทั้งหมดและสิทธิ์\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/auth.ts (session cookie httpOnly เก็บ hash ของ token), web/lib/queries.ts, web/app/api/{login,logout,health,submit,results,report,telemetry,stamp}/route.ts, web/app/api/results/[id]/override/route.ts, web/app/api/report/csv/route.ts, web/app/api/test/{reset,dispatcher}/route.ts. ใช้กติกาจาก lib/rules.ts เท่านั้น ห้ามเขียนตัวเลขเพดานซ้ำ. health ตอบ {status:'ok'} เมื่อต่อฐานข้อมูลได้. submit รับ JSON {text, urgent} (text คือหลายบรรทัด 1 บรรทัดต่อ 1 รายการ) ใช้ pg_advisory_xact_lock ตาม DESIGN.md หัวข้อ 6. วันในรายงานคิดตาม Asia/Bangkok. test API ตอบ 404 ถ้า ENABLE_TEST_API ไม่ใช่ 1 หรือ X-Test-Key ไม่ตรง. stamp คืน tag, mode, commit แบบสั้น, เวลา UTC, instance id. ผู้ดูแลระบบห้ามเห็นข้อความลูกค้าใน API ใด.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/web/app/api/submit/route.ts (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): ทุก API ตรวจสิทธิ์ที่เซิร์ฟเวอร์ · ชุดที่ถูกปฏิเสธไม่มีแถวในฐานข้อมูล · 429 มี Retry-After · npx tsc --noEmit ผ่านในไฟล์ของบล็อกนี้\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/web/lib/db.ts (ผลของ B03: Schema, migration และบัญชีทดสอบ)\n- /workspace/plans/voc/app/web/lib/rules.ts (ผลของ B04: กติกา R1–R4 · G1–G12 · BUG_MODE)\n- /workspace/plans/voc/app/web/lib/dispatcher.ts (ผลของ B06: Dispatcher: 4:1 · ลองซ้ำ · telemetry)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ web/app/api/submit/route.ts) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "gyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B03",
+    "B04",
+    "B06"
+   ],
+   "planned": "gyolo1",
+   "started": "2026-12-18T10:13:41+07:00",
+   "account": "gyolo1",
+   "model": "gemini-4-hydrogen-medium",
+   "effort": "medium",
+   "value": "สร้างครบ 14 ไฟล์ของบล็อก B07 แล้ว ได้แก่ [submit/route.ts](file:///workspace/plans/voc/app/web/app/api/submit/route.ts), [auth.ts](file:///workspace/plans/voc/app/web/lib/auth.ts), [queries.ts](file:///workspace/plans/voc/app/web/lib/queries.ts) และ API route ทั้งหมด (`login`, `logout`, `health`, `results`, `results/[id]/override`, `report`, `report/csv`, `telemetry`, `stamp`, `test/reset`, `test/dispatcher`) โดยผ่านเกณฑ์เสร็จ (`npx tsc --noEmit` และ `npm test` 14/14 ผ่าน, ตรวจสิทธิ์ที่เซิร์ฟเวอร์ทุก API, ปฏิเสธทั้งชุดโดยไม่ลง DB และคืน 429 พร้อม `Retry-After`)",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B07.md",
+   "ended": "2026-12-18T10:15:26+07:00",
+   "duration_s": 105.8,
+   "review": null
+  },
+  "B08": {
+   "status": "ok",
+   "spec": "gyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "B08",
+    "depends_on": [
+     "B02",
+     "B07"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 2400,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B08 (1 ใน 13 บล็อก): หน้าเว็บทั้งหมดและ data-testid\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/app/layout.tsx, web/app/globals.css, web/app/page.tsx (พาไปหน้าแรกตามบทบาท), web/app/{login,submit,results,report,telemetry}/page.tsx, web/components/*. ภาษาไทย อ่านง่าย ใช้ /logo.png. /submit มี textarea data-testid=submit-text วางหลายบรรทัด และ checkbox submit-urgent · ส่งข้อความตามที่วางทุกตัวอักษร ห้ามตัดบรรทัดว่างหรือช่องว่างฝั่งเบราว์เซอร์ ให้ API ตัดสินทุกกติกา. /results อัปเดตทุก 1 วินาทีขณะมีงานค้าง data-item = ลำดับข้อความในชุดเริ่มที่ 1 · มีตัวกรอง 'ต้องจัดการก่อน' โดยค่าเริ่มต้นแสดงทุกรายการใหม่อยู่บน · แสดงข้อความ ป้าย label, conf_pct, request_id และ upstream ในแถวเพราะใช้เป็นหลักฐานใน GIF. build-stamp ติดมุมล่างของจอทุกหน้า (fixed) เห็นได้เสมอ นาฬิกา UTC เดินทุกวินาที. ผู้ไม่มีสิทธิ์ถูกพากลับ /login. ป้ายฟอร์มและ focus ใช้คีย์บอร์ดได้.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/web/app/results/page.tsx (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): data-testid และแอตทริบิวต์ครบตาม DESIGN.md หัวข้อ 7.4 · ไม่แบ่งหน้า · npm run build ผ่าน\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/web/public/logo.png (ผลของ B02: โลโก้ VoiceOfCustomer)\n- /workspace/plans/voc/app/web/app/api/submit/route.ts (ผลของ B07: API ทั้งหมดและสิทธิ์)\nต้องสร้างให้ครบทุกไฟล์ที่ระบุหลังคำว่า 'ไฟล์:' ในรายละเอียดงาน (ไฟล์หลักคือ web/app/results/page.tsx) ขาดไฟล์ใดถือว่าไม่เสร็จ ก่อนตอบให้ ls ตรวจว่ามีครบ · ห้ามแก้หรือลบไฟล์ของบล็อกอื่น\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "gyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B02",
+    "B07"
+   ],
+   "planned": "gyolo1",
+   "started": "2026-12-18T10:15:27+07:00",
+   "account": "gyolo1",
+   "model": "gemini-4-hydrogen-medium",
+   "effort": "medium",
+   "value": "กำลังรัน `npx tsc --noEmit`, `npm test` และ `npm run build` ใน `web/` และรอผลครับ\nสร้างหน้าเว็บทั้งหมด ([layout.tsx](file:///workspace/plans/voc/app/web/app/layout.tsx), [globals.css](file:///workspace/plans/voc/app/web/app/globals.css), [page.tsx](file:///workspace/plans/voc/app/web/app/page.tsx), [login/page.tsx](file:///workspace/plans/voc/app/web/app/login/page.tsx), [submit/page.tsx](file:///workspace/plans/voc/app/web/app/submit/page.tsx), [results/page.tsx](file:///workspace/plans/voc/app/web/app/results/page.tsx), [report/page.tsx](file:///workspace/plans/voc/app/web/app/report/page.tsx), [telemetry/page.tsx](file:///workspace/plans/voc/app/web/app/telemetry/page.tsx)) และคอมโพเนนต์ใน [components/](file:///workspace/plans/voc/app/web/components) ครบตามเกณฑ์ `data-testid` และแอตทริบิวต์ใน DESIGN.md 7.4 แล้ว\n\nผ่านเกณฑ์เสร็จ: `npx tsc --noEmit`, `npm test` (14/14) และ `npm run build` ผ่านทั้งหมด (ไม่แบ่งหน้าใน `/results`, ส่งข้อความดิบที่ `/submit`, `build-stamp` ติดมุมล่างและเดินนาฬิกา UTC ทุกหน้า)",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B08.md",
+   "ended": "2026-12-18T10:17:40+07:00",
+   "duration_s": 133.4,
+   "review": null
+  },
+  "B13": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "B13",
+    "depends_on": [
+     "B05",
+     "B06",
+     "B08",
+     "B11",
+     "B12"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/voc/app",
+    "timeout": 3600,
+    "prompt": "เป้าหมายรวมของโปรเจกต์: สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์\nคุณรับผิดชอบบล็อก B13 (1 ใน 13 บล็อก): รวมระบบและทดสอบ\nรายละเอียดงาน: อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. แก้รอยต่อระหว่างบล็อกให้ build ผ่าน โดยไม่ลด test ให้ผ่าน. ใน container นี้ไม่มี Docker daemon และ PostgreSQL จึงไม่ต้องเปิด compose ให้เขียนใน TEST.md ว่ายังไม่ได้ทดสอบ (จะทดสอบบนเครื่องจริงต่อ). ตรวจว่า docker-compose.yml, Dockerfile, ชื่อ env, path ของ prompt/system.txt, ชื่อโมเดล และพอร์ตตรงกันทุกไฟล์. ห้ามเปิดดู /workspace/hwB/secret. ลบ node_modules, .next, __pycache__ และไฟล์ core ก่อนจบ.\nไฟล์ผลที่ต้องเขียน: /workspace/plans/voc/app/TEST.md (โฟลเดอร์ทำงานร่วมของทีม = /workspace/plans/voc/app)\nเกณฑ์เสร็จ (ต้องตรวจได้): npm ci · npx tsc --noEmit · npm test · npm run build ใน web/ ผ่าน · test ของ mock-ai และ ai/ ผ่าน · TEST.md บันทึกคำสั่งและผลจริงพร้อมสิ่งที่ยังไม่ได้ทดสอบ\nไฟล์ของบล็อกก่อนหน้าที่ต้องอ่านก่อนเริ่ม (อ่านเองจากไฟล์ ไม่ต้องให้ใครส่งเนื้อหามา):\n- /workspace/plans/voc/app/nginx/nginx.conf (ผลของ B05: ตัวประมวลผลจำลองและ NGINX โหมดจำลอง)\n- /workspace/plans/voc/app/web/lib/dispatcher.ts (ผลของ B06: Dispatcher: 4:1 · ลองซ้ำ · telemetry)\n- /workspace/plans/voc/app/web/app/results/page.tsx (ผลของ B08: หน้าเว็บทั้งหมดและ data-testid)\n- /workspace/plans/voc/app/ai/loadgen/loadgen.py (ผลของ B11: วัดคุณภาพ · ยิงโหลดแบบสตรีม · Failover · ตัวตรวจ K)\n- /workspace/plans/voc/app/dashboard/server.py (ผลของ B12: Live Training Dashboard และตัวจับภาพ)\nบล็อกนี้เป็นบล็อกรวมระบบ/ทดสอบสุดท้าย (รันคนเดียว) แก้ไฟล์ของบล็อกอื่นได้เท่าที่จำเป็นเพื่อรวมและทดสอบ\nห้ามทำงานนอกโฟลเดอร์ app/ ของแผนนี้\nเมื่อเสร็จ ตอบสั้น ๆ 1–2 บรรทัดว่าเขียนไฟล์อะไร (path) และผ่านเกณฑ์เสร็จหรือไม่",
+    "account": "cyolo",
+    "type": "task",
+    "board": true
+   },
+   "depends_on": [
+    "B05",
+    "B06",
+    "B08",
+    "B11",
+    "B12"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-18T10:17:51+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "high",
+   "value": "เขียน [TEST.md](/workspace/plans/voc/app/TEST.md); เกณฑ์ติดตั้ง, typecheck, build และ tests ของ web/mock-ai/ai ผ่านครบ ส่วน runtime กับ PostgreSQL และ GPU จริงยังไม่ได้ทดสอบ",
+   "error": "",
+   "out": "/workspace/.agent-team/voc-20261218-094108/out/B13.md",
+   "ended": "2026-12-18T10:21:21+07:00",
+   "duration_s": 209.9,
+   "review": null
+  }
+ },
+ "accounts": {
+  "cyolo1": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 5.4s",
+   "role": "ลูกทีม",
+   "stopped": false,
+   "quota": {
+    "account": "cyolo1",
+    "source": "sessions rollout",
+    "as_of": "2026-12-17T22:02:58+07:00",
+    "primary": {
+     "used_percent": 0.0,
+     "window_minutes": 43200,
+     "resets": "2027-01-16 21:55"
+    },
+    "week_pct": 0,
+    "plan": "free"
+   }
+  },
+  "gyolo1": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 6.3s",
+   "role": "ลูกทีม",
+   "stopped": false,
+   "quota": {
+    "account": "gyolo1",
+    "as_of": "2026-12-18T09:41:08+07:00",
+    "source": "/usage (remaining → used)",
+    "session_pct": 0,
+    "session_resets": "2026-12-18 14:40",
+    "week_pct": 21,
+    "week_resets": "2026-12-20 13:53",
+    "groups": {
+     "Gemini Models": {
+      "week": {
+       "remaining_pct": 79,
+       "used_pct": 21,
+       "resets": "2026-12-20 13:53"
+      },
+      "session": {
+       "remaining_pct": 100,
+       "used_pct": 0,
+       "resets": "2026-12-18 14:40"
+      }
+     },
+     "Claude and GPT models": {
+      "week": {
+       "remaining_pct": 100,
+       "used_pct": 0,
+       "resets": "1970-01-01 07:00"
+      },
+      "session": {
+       "remaining_pct": 100,
+       "used_pct": 0,
+       "resets": "1970-01-01 07:00"
+      }
+     }
+    },
+    "week_other": {
+     "Claude and GPT models": 0
+    }
+   }
+  }
+ },
+ "running": [],
+ "switches": [],
+ "lead_history": [],
+ "events": [],
+ "leader": {},
+ "final": null,
+ "pool": [
+  "cyolo1",
+  "gyolo1"
+ ]
+}

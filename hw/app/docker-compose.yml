@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: voc
+      POSTGRES_USER: voc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voc-local-only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voc -d voc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  mock-ai-0:
+    build:
+      context: ./mock-ai
+    image: voc-mock-ai:1.0.0
+    environment:
+      PORT: "8001"
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+      AI_API_KEY: ${AI_API_KEY:-mock-only-key}
+    expose:
+      - "8001"
+    restart: unless-stopped
+
+  mock-ai-1:
+    build:
+      context: ./mock-ai
+    image: voc-mock-ai:1.0.0
+    environment:
+      PORT: "8002"
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+      AI_API_KEY: ${AI_API_KEY:-mock-only-key}
+    expose:
+      - "8002"
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27.5-alpine
+    depends_on:
+      - mock-ai-0
+      - mock-ai-1
+    environment:
+      AI_API_KEY: ${AI_API_KEY:-mock-only-key}
+      STUDENT_TAG: ${STUDENT_TAG:-hw-74b-2s9utb}
+      NGINX_ENVSUBST_TEMPLATE_DIR: /etc/nginx/templates-main
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+      NGINX_ENVSUBST_FILTER: '^(AI_API_KEY|STUDENT_TAG)$'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/templates-main/nginx.conf.template:ro
+      - ./logs:/var/log/nginx
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+    image: voc-web:1.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+      nginx:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:-postgresql://voc:voc-local-only@db:5432/voc}
+      AI_MODE: ${AI_MODE:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-http://nginx:8080}
+      AI_API_KEY: ${AI_API_KEY:-mock-only-key}
+      AI_MODEL: ${AI_MODEL:-voc}
+      SYSTEM_PROMPT_FILE: /app/prompt/system.txt
+      TELEMETRY_URL: ${TELEMETRY_URL:-}
+      VAST_INSTANCE_ID: ${VAST_INSTANCE_ID:-}
+      DISPATCHER_WORKERS: ${DISPATCHER_WORKERS:-8}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voc-local-only}
+      ENABLE_TEST_API: ${ENABLE_TEST_API:-1}
+      TEST_KEY: ${TEST_KEY:-hw-test-key}
+      BUG_MODE: ${BUG_MODE:-0}
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+      STUDENT_TAG: ${STUDENT_TAG:-hw-74b-2s9utb}
+      GIT_COMMIT: ${GIT_COMMIT:-}
+    ports:
+      - "127.0.0.1:3430:3000"
+    volumes:
+      - ./prompt:/app/prompt:ro
+      - ../../.git:/repo-git:ro
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

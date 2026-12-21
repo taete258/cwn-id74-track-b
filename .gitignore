@@ -1,0 +1,11 @@
+.env
+*.env
+!.env.example
+node_modules/
+.next/
+__pycache__/
+hidden_eval/
+weights/
+*storage*state*.json
+recorder.log
+hw/results/train/adapter/

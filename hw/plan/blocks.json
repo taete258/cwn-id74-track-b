@@ -1,0 +1,203 @@
+{
+ "goal": "สร้าง VoiceOfCustomer (Final Homework แทร็ก B ข้อ 2) ให้ครบ: เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง และสคริปต์เทรน Qwen3-4B QLoRA, serving vLLM 2 GPU, วัดคุณภาพ, ยิงโหลดแบบสตรีม, Failover, dashboard ที่ออกไฟล์หลักฐานตรงตามโจทย์",
+ "name": "voc",
+ "blocks": [
+  {
+   "id": "B01",
+   "title": "โครง Docker Compose และ Next.js",
+   "size": "S",
+   "depends_on": [],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "docker-compose.yml",
+   "done": "มี 5 service ชื่อ web db nginx mock-ai-0 mock-ai-1 · เว็บพอร์ต 3430 · .env.example ครบตามโจทย์ · npm install ใน web/ ผ่านและมี package-lock.json",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: docker-compose.yml, .env.example, .gitignore, logs/.gitkeep, web/package.json, web/package-lock.json, web/tsconfig.json, web/next.config.mjs, web/Dockerfile, web/.dockerignore, web/instrumentation.ts. nginx ใช้ template: mount ./nginx/nginx.conf ไปที่ /etc/nginx/templates-main/nginx.conf.template แล้วตั้ง NGINX_ENVSUBST_TEMPLATE_DIR=/etc/nginx/templates-main, NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx, NGINX_ENVSUBST_FILTER=^(AI_API_KEY|STUDENT_TAG)$ และส่ง env 2 ตัวนี้ให้ nginx. ใช้ Next.js 15.5.31 (ตรึงรุ่นตรงตัว) App Router + TypeScript + pg + zod เท่าที่จำเป็น ไม่ใช้ ORM หรือ message broker ตรึงรุ่นของ image และ package. CSS ธรรมดา ไม่ต้องมี Tailwind. web ผูก 127.0.0.1:3430 · db ใช้ named volume + healthcheck · web รอ db healthy · เปิดครั้งแรกสร้างตารางและ seed เองจาก instrumentation.ts ซึ่งเรียก migrate() ใน lib/db.ts แล้ว startDispatcher() ใน lib/dispatcher.ts (import แบบ dynamic เฉพาะ NEXT_RUNTIME=nodejs; 2 ไฟล์นั้นบล็อก B03 และ B06 เขียน). web mount ./prompt:/app/prompt:ro และตั้ง SYSTEM_PROMPT_FILE=/app/prompt/system.txt. nginx mount ./logs:/var/log/nginx · mock-ai build จาก ./mock-ai ด้วย env PORT=8001 (mock-ai-0) และ 8002 (mock-ai-1), MOCK_DELAY_MS, AI_API_KEY. commit สำหรับ build-stamp: mount ../../.git:/repo-git:ro ให้ web อ่าน HEAD ตอนรัน (รองรับ ref, packed-refs, detached) มี GIT_COMMIT แทนได้. env เพิ่มที่ต้องมีค่าตั้งต้นใช้ได้ทันที: DATABASE_URL, AI_BASE_URL=http://nginx:8080, AI_API_KEY=mock-only-key, AI_MODEL=voc, TELEMETRY_URL ว่าง, VAST_INSTANCE_ID ว่าง, DISPATCHER_WORKERS=8, APP_PASSWORD ว่าง (โหมด gpu ต้องตั้ง).",
+   "timeout": 2400
+  },
+  {
+   "id": "B02",
+   "title": "โลโก้ VoiceOfCustomer",
+   "size": "S",
+   "depends_on": [],
+   "skill": "image",
+   "difficulty": 1,
+   "output": "web/public/logo.png",
+   "done": "PNG สี่เหลี่ยมจัตุรัส รูปกล่องข้อความแชตกับหน้าปัดอารมณ์ อ่านออกเมื่อย่อเหลือ 32 px ไม่มีตัวหนังสือ",
+   "detail": "โลโก้แบบ flat icon ของเว็บแยกอารมณ์ข้อความลูกค้าจากโซเชียล รูปกล่องข้อความแชตซ้อนกับหน้าปัดเข็มวัด สีม่วงเข้มกับเขียวมิ้นต์ พื้นเรียบ",
+   "timeout": 2400,
+   "worker": "gyolo"
+  },
+  {
+   "id": "B03",
+   "title": "Schema, migration และบัญชีทดสอบ",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "web/lib/db.ts",
+   "done": "ตารางครบตาม ER ใน DESIGN.md · migrate() เรียกซ้ำได้ · มี 4 บัญชีและ 2 หน่วยงาน (U1 ทีม Facebook, U2 ทีม LINE) · npx tsc --noEmit ไม่มี error จากไฟล์ของบล็อกนี้",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/db.ts (pool, tx helper, migrate), web/lib/schema.ts (SQL เป็น string เพื่อให้ติดไปกับ build), web/lib/password.ts (scrypt ของ node:crypto). รายการเก็บข้อความ (text) และลำดับในชุด item_no เริ่มที่ 1 · original_status เขียนครั้งเดียว · overrides เพิ่มได้อย่างเดียว · index ตาม DESIGN.md หัวข้อ 2 · migrate ใช้ advisory lock กันรันซ้อน. โหมด mock รหัสผ่าน Hw-test-pass · โหมด gpu ใช้ APP_PASSWORD และต้องหยุดพร้อมข้อความชัดเจนถ้าไม่ตั้ง.",
+   "timeout": 2400
+  },
+  {
+   "id": "B04",
+   "title": "กติกา R1–R4 · G1–G12 · BUG_MODE",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "review",
+   "difficulty": 3,
+   "output": "web/lib/rules.ts",
+   "done": "ค่าขอบทุกจุดใน REQUIREMENTS.md หัวข้อ 2 และ PROBLEM.md หัวข้อ 5 ถูก · BUG_MODE=1 ผิดครบ 3 ข้อตาม BUGS-SECRET.md เฉพาะที่ค่าขอบ · npm test ผ่าน · ไม่มีคำใบ้ของบั๊กนอก rules.ts",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/rules.ts (ฟังก์ชันล้วน ไม่แตะฐานข้อมูล), web/tests/rules.test.ts (node:test ที่ package.json รองรับ). สเปกบั๊กอยู่ที่ /workspace/hwB/secret/BUGS-SECRET.md อ่านได้เฉพาะบล็อกนี้ ห้ามคัดลอกเนื้อหาไป board, log หรือไฟล์อื่น. ไฟล์ test ทดสอบเฉพาะโหมดปกติ ห้ามมี test ของ BUG_MODE. export: parseBatch(text) แยกบรรทัดด้วย \\n (ตัด \\r) คืนรายการข้อความหรือเหตุผลที่ปฏิเสธ (บรรทัดว่างรวมบรรทัดว่างท้ายสุดปฏิเสธทั้งชุด), validateBatch(n, urgent), bodyLength(text, mode) (โหมด mock ไม่นับส่วนนำ [[label:pct]] + ช่องว่าง 1 ตัว), lengthL(text, mode) หลังตัดช่องว่างหัวท้าย, evaluateStatus({label, conf_pct} | null, L), confPctFromLogprobs(content, tokens) ตาม DESIGN.md หัวข้อ 5 (exp ผลรวม logprob ของ token ที่ทับช่วงตัวอักษรของค่า label แล้ว floor ×100), parseModelAnswer(rawText) คืน label ตัวพิมพ์เล็กตัดช่องว่าง หรือ null เมื่อ JSON แปลงไม่ได้, admission(pending,n,urgent) คืน retryAfter, pickUrgent(urgentWaiting,normalWaiting,streak), MAX_ATTEMPTS, validateReason(text), okRateTenths(ok,warn,alert) คืนจำนวนเต็มหรือ null, formatRate, isRed(tenths) (< 60.0), CSV_COLUMNS, canAccess(role,page). เทียบร้อยละด้วยจำนวนเต็ม ปัดครึ่งขึ้น.",
+   "timeout": 2400,
+   "worker": "cyolo",
+   "max_rounds": 3
+  },
+  {
+   "id": "B05",
+   "title": "ตัวประมวลผลจำลองและ NGINX โหมดจำลอง",
+   "size": "S",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "nginx/nginx.conf",
+   "done": "mock ตอบ chat completions ตามส่วนนำ · logprobs ให้ conf_pct กลับมาตรงค่าเดิม · poison 500 ทุกครั้ง · fail2 500 เมื่อ X-Attempt เป็น 1 หรือ 2 · รองรับ stream: true · NGINX ใช้ least_conn + Failover + log_format hw · มี test ของ mock ผ่าน",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: mock-ai/server.js (node:http ไม่มี dependency), mock-ai/server.test.js, mock-ai/package.json, mock-ai/Dockerfile, nginx/nginx.conf. API contract ตาม DESIGN.md หัวข้อ 5 และ 7.3: POST /v1/chat/completions แบบ OpenAI/vLLM ตอบ choices[0].message.content = '{\"label\": \"neg\"}' พร้อม choices[0].logprobs.content แยก token ให้มี token ที่เป็นค่า label และ logprob = ln((pct+0.5)/100) (pct 100 ส่ง 0) · usage · header X-Request-Id 32 ตัวฐาน 16 และ X-Upstream. stream: true ตอบ SSE chunk ทีละ token จนถึง data: [DONE] และ usage เมื่อมี stream_options.include_usage. upstream 2 ตัวพอร์ต mock-ai-0:8001 และ mock-ai-1:8002. NGINX ต้องเริ่มได้และกู้คืนได้เมื่อ mock ตัวหนึ่งหยุดหรือเปิดใหม่ (zone + resolver 127.0.0.11 + server ... resolve ใน NGINX รุ่น ≥ 1.27.3) · proxy_buffering off · ห้าม retry เมื่อ upstream ตอบ 500 · คำขอ key ผิดตอบ 401. ใน location ที่ proxy ต้องมี proxy_hide_header X-Request-Id และ proxy_hide_header X-Upstream เพื่อให้ header ที่ Dispatcher ได้เป็นของ NGINX ชุดเดียว (ตรงกับ nginx_access.log). ห้ามใส่ key ตรง ๆ ใน conf: nginx/nginx.conf เป็น template ที่ docker-compose.yml ของ B01 แทนค่าด้วย envsubst เฉพาะตัวแปร AI_API_KEY กับ STUDENT_TAG โดยไม่ทำลายตัวแปรของ NGINX.",
+   "timeout": 2400
+  },
+  {
+   "id": "B06",
+   "title": "Dispatcher: 4:1 · ลองซ้ำ · telemetry",
+   "size": "M",
+   "depends_on": [
+    "B03",
+    "B04",
+    "B05"
+   ],
+   "skill": "review",
+   "difficulty": 4,
+   "output": "web/lib/dispatcher.ts",
+   "done": "การหยิบเป็นทีละรายการใน transaction เดียว · ด่วนติดกันไม่เกิน 4 เมื่อมีปกติรอ · attempts ไม่เกิน 3 แม้ process ดับ · reset และ pause ไม่ทำให้ผลเก่าเขียนทับ · npx tsc --noEmit ผ่านในไฟล์ของบล็อกนี้",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/dispatcher.ts, web/lib/ai-client.ts, web/lib/telemetry.ts, web/tests/dispatcher.test.ts (ทดสอบส่วนที่ไม่ต้องมีฐานข้อมูล). ทำตาม DESIGN.md หัวข้อ 6 ทุกข้อ. ai-client ส่ง chat completions แบบไม่สตรีมตาม DESIGN.md หัวข้อ 5 (model จาก AI_MODEL, system prompt จาก SYSTEM_PROMPT_FILE อ่านครั้งเดียวต่อ process, temperature 0, max_tokens 16, logprobs true, top_logprobs 1) + Bearer + X-Attempt timeout 60 วินาที · เก็บ raw = {text, logprobs} ตามที่ได้รับ · answer = {label, conf_pct} คิดด้วยฟังก์ชันจาก lib/rules.ts · JSON แปลงไม่ได้นับเป็นไม่สำเร็จ 1 ครั้งตาม G5 · x_upstream และ x_request_id จาก header ที่ได้รับ ไม่สร้างเอง. startDispatcher ต้องเริ่มได้ครั้งเดียวต่อ process (globalThis) · เปิดใหม่แล้วกู้รายการ PROCESSING ตาม DESIGN.md. telemetry: โหมด mock นับจาก X-Upstream ของทุกคำตอบ รวมกรณีหลายที่อยู่ · โหมด gpu อ่าน TELEMETRY_URL (JSON {upstreams:[{upstream,count,last_ok_at,last_fail_at}]}) รวมเป็นแถวต่อพอร์ต · กติกา up/down ตามโจทย์. export: startDispatcher(), setPaused(bool), resetAll(), getTelemetry().",
+   "timeout": 2400,
+   "worker": "cyolo",
+   "max_rounds": 3
+  },
+  {
+   "id": "B07",
+   "title": "API ทั้งหมดและสิทธิ์",
+   "size": "M",
+   "depends_on": [
+    "B03",
+    "B04",
+    "B06"
+   ],
+   "skill": "gyolo",
+   "difficulty": 3,
+   "output": "web/app/api/submit/route.ts",
+   "done": "ทุก API ตรวจสิทธิ์ที่เซิร์ฟเวอร์ · ชุดที่ถูกปฏิเสธไม่มีแถวในฐานข้อมูล · 429 มี Retry-After · npx tsc --noEmit ผ่านในไฟล์ของบล็อกนี้",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/lib/auth.ts (session cookie httpOnly เก็บ hash ของ token), web/lib/queries.ts, web/app/api/{login,logout,health,submit,results,report,telemetry,stamp}/route.ts, web/app/api/results/[id]/override/route.ts, web/app/api/report/csv/route.ts, web/app/api/test/{reset,dispatcher}/route.ts. ใช้กติกาจาก lib/rules.ts เท่านั้น ห้ามเขียนตัวเลขเพดานซ้ำ. health ตอบ {status:'ok'} เมื่อต่อฐานข้อมูลได้. submit รับ JSON {text, urgent} (text คือหลายบรรทัด 1 บรรทัดต่อ 1 รายการ) ใช้ pg_advisory_xact_lock ตาม DESIGN.md หัวข้อ 6. วันในรายงานคิดตาม Asia/Bangkok. test API ตอบ 404 ถ้า ENABLE_TEST_API ไม่ใช่ 1 หรือ X-Test-Key ไม่ตรง. stamp คืน tag, mode, commit แบบสั้น, เวลา UTC, instance id. ผู้ดูแลระบบห้ามเห็นข้อความลูกค้าใน API ใด.",
+   "timeout": 2400
+  },
+  {
+   "id": "B08",
+   "title": "หน้าเว็บทั้งหมดและ data-testid",
+   "size": "M",
+   "depends_on": [
+    "B02",
+    "B07"
+   ],
+   "skill": "gyolo",
+   "difficulty": 3,
+   "output": "web/app/results/page.tsx",
+   "done": "data-testid และแอตทริบิวต์ครบตาม DESIGN.md หัวข้อ 7.4 · ไม่แบ่งหน้า · npm run build ผ่าน",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: web/app/layout.tsx, web/app/globals.css, web/app/page.tsx (พาไปหน้าแรกตามบทบาท), web/app/{login,submit,results,report,telemetry}/page.tsx, web/components/*. ภาษาไทย อ่านง่าย ใช้ /logo.png. /submit มี textarea data-testid=submit-text วางหลายบรรทัด และ checkbox submit-urgent · ส่งข้อความตามที่วางทุกตัวอักษร ห้ามตัดบรรทัดว่างหรือช่องว่างฝั่งเบราว์เซอร์ ให้ API ตัดสินทุกกติกา. /results อัปเดตทุก 1 วินาทีขณะมีงานค้าง data-item = ลำดับข้อความในชุดเริ่มที่ 1 · มีตัวกรอง 'ต้องจัดการก่อน' โดยค่าเริ่มต้นแสดงทุกรายการใหม่อยู่บน · แสดงข้อความ ป้าย label, conf_pct, request_id และ upstream ในแถวเพราะใช้เป็นหลักฐานใน GIF. build-stamp ติดมุมล่างของจอทุกหน้า (fixed) เห็นได้เสมอ นาฬิกา UTC เดินทุกวินาที. ผู้ไม่มีสิทธิ์ถูกพากลับ /login. ป้ายฟอร์มและ focus ใช้คีย์บอร์ดได้.",
+   "timeout": 2400
+  },
+  {
+   "id": "B09",
+   "title": "เตรียมข้อมูล prompt และเทรน QLoRA",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "gyolo",
+   "difficulty": 3,
+   "output": "ai/train/train.py",
+   "done": "มี prompt/system.txt prepare_data.py train.py finish_train.py · python3 -m py_compile ผ่าน · test ของสูตร seed การเลือกแถว การตัด 500 ตัวอักษร และการเขียน log ผ่านโดยไม่ต้องมี GPU",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: prompt/system.txt, ai/train/prepare_data.py, ai/train/train.py, ai/train/finish_train.py, ai/train/common.py, ai/train/test_common.py, ai/train/requirements.txt. ดูโค้ดบทเรียนที่ /workspace/hwB/ref/lab3/ (แก้ตาม HW-README.md: warmup_steps แทน warmup_ratio และไม่ตั้ง HF_HUB_OFFLINE ตอนเทรน). รันบนเครื่องที่เช่าเท่านั้น เขียนผลลง ~/hw/results/train/ ขณะรัน รูปแบบทุกไฟล์ตาม HW-README.md หัวข้อ 'รูปแบบของไฟล์ผล'. prompt/system.txt: system prompt ภาษาไทยสั้น ให้ตอบ JSON 1 ก้อน {\"label\": \"pos|neu|neg|q\"} อย่างเดียว ใช้ชุดเดียวกันทั้งเทรน Baseline โมเดลที่เทรน และ serving · prepare เขียน results/train/prompt.md จากไฟล์นี้. prepare: โหลด pythainlp/wisesight_sentiment (HF_TOKEN จาก env ถ้ามี ไม่พิมพ์ค่า) · เลือกแถวด้วยสูตรใน PROBLEM.md หัวข้อ 2 ตรงตัวอักษร · ตรวจจำนวน 21628/2404 ก่อนเลือก · ห้ามโหลดหรืออ่าน split test · ตัด 500 ตัวอักษร · split.json มีเลขแถวและ sha256 ของข้อความ · DATA-CARD.md นับจากข้อมูลจริงแยก 4 คลาส. train: Qwen/Qwen3-4B-Instruct-2507 + QLoRA หรือ LoRA (บันทึก method lora_rank epochs batch_size learning_rate ใน train-config.json) · loss เฉพาะส่วนคำตอบ · seed ตามสูตรจาก env NONCE · train-log.csv 1 บรรทัดต่อ optimizer step จริง flush ทุกบรรทัด · val-log.csv 1 บรรทัดต่อ epoch โดย val_metric = macro_f1 บน validation 800 ด้วย greedy max_tokens 16 · หยุดเองก่อนครบ 45 นาที (ปรับได้ด้วย env) · ts_utc อยู่ในช่วง PHASE=train. เก็บ adapter ที่ ~/hw/results/train/adapter/ แล้วสร้าง ~/hw/results/train/weights/adapter.tar.gz. finish: curves.png จาก log จริง · model-card.json มี sha256 และ bytes ของ adapter.tar.gz. มีโหมด --smoke ใช้โมเดลเล็กและข้อมูลน้อยสำหรับซ้อม เขียนไปโฟลเดอร์อื่นที่ไม่ใช่ ~/hw/results.",
+   "timeout": 2400
+  },
+  {
+   "id": "B10",
+   "title": "Serving vLLM บน 2 GPU และ NGINX 3 แบบ",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "cyolo",
+   "difficulty": 3,
+   "output": "ai/serve/cluster.sh",
+   "done": "cluster.sh เปิดได้ 3 แบบ c1 c2 c3 และหยุดเฉพาะกลุ่ม GPU 1 ได้ · มีตัวจำลอง vLLM (fake) ที่ทดสอบได้โดยไม่มี GPU รวม stream · nginx -t ผ่านทั้ง 3 ไฟล์ · test ผ่าน",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: ai/serve/cluster.sh, ai/serve/fake_vllm.py, ai/serve/nginx.conf (c3), ai/serve/nginx_c1.conf, ai/serve/nginx_c2.conf, ai/serve/stats.py, ai/serve/test_serve.py, ai/serve/requirements.txt. ต่อยอดจาก /workspace/hwB/ref/lab7/ แต่แก้ log_format, path และพอร์ตตามโจทย์. vLLM 1 replica ต่อ GPU: พอร์ต 8001 (CUDA_VISIBLE_DEVICES=0) และ 8002 (=1) ผูก 127.0.0.1 · --enable-lora --lora-modules voc=~/hw/results/train/adapter · Baseline เรียกด้วยชื่อโมเดลตั้งต้น · c1: 8001 --max-num-seqs 1 · c2: 8001 --max-num-seqs 256 · c3: 8001 + 8002 · --gpu-memory-utilization 0.90 · health check เรียก upstream ตรงไม่ผ่าน NGINX · ปิดแล้วตรวจว่าไม่มี VLLM::EngineCore ค้างบน GPU นั้น. NGINX: least_conn · proxy_buffering off · proxy_next_upstream error timeout non_idempotent · max_fails=1 fail_timeout=30s · proxy_hide_header X-Request-Id และ X-Upstream แล้ว add_header ของ NGINX เอง · upstream เขียนเป็น 127.0.0.1:พอร์ต · access_log ไฟล์เดียวต่อเนื่องที่ ~/hw/results/serving/nginx_access.log ทุกแบบ ห้ามตัดหรือหมุนไฟล์ตอนสลับแบบ (ใช้ reload) · error_log ตามโจทย์ · key อยู่ในไฟล์ include นอก repository · คำขอที่ถูกปฏิเสธก่อนถึง upstream เขียนแยก nginx_rejected.log. fake_vllm.py: จำลอง /v1/chat/completions ทั้งไม่สตรีมและสตรีม (SSE + usage + [DONE]) และ /health ใช้แทน vLLM ด้วย cluster.sh up <mode> --fake. stats.py: HTTP 127.0.0.1:8090 อ่าน nginx_access.log แบบ tail แล้วคืน JSON {upstreams:[{upstream,count,last_ok_at,last_fail_at}]} รองรับหลายที่อยู่คั่นจุลภาค.",
+   "timeout": 2400
+  },
+  {
+   "id": "B11",
+   "title": "วัดคุณภาพ · ยิงโหลดแบบสตรีม · Failover · ตัวตรวจ K",
+   "size": "L",
+   "depends_on": [
+    "B09",
+    "B10"
+   ],
+   "skill": "review",
+   "difficulty": 4,
+   "output": "ai/loadgen/loadgen.py",
+   "done": "รันครบวงจรกับ fake_vllm ผ่าน NGINX หรือ proxy จำลองได้ · summary คำนวณตรงกับนิยามแทร็ก B ในโจทย์ · selfcheck จับไฟล์ที่ผิดได้ · test ผ่าน",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: ai/eval/run_eval.py, ai/eval/metrics.py, ai/eval/selfcheck.py, ai/eval/test_eval.py, ai/loadgen/loadgen.py, ai/loadgen/failover.py, ai/loadgen/summarize.py, ai/loadgen/test_loadgen.py. ใช้ asyncio + httpx หรือ aiohttp. ทำตาม HW-README.md หัวข้อ การวัดคุณภาพ · การวัด Serving (คอลัมน์แทร็ก B) · รูปแบบของไฟล์ผล · K1-K15 ตรงทุกตัวอักษร และ PROBLEM.md หัวข้อ 6–8. run_eval: ข้อความ = ไฟล์ <id>.txt (UTF-8 ตัด 500 ตัวอักษร) หรือ validation จาก split.json · ORDER จาก NONCE · พร้อมกัน 4 · 1 คำขอต่อรายการ ไม่ส่งซ้ำ · ผ่าน NGINX ด้วย system prompt จาก prompt/system.txt temperature 0 max_tokens 16 logprobs · เก็บ raw text และ logprobs ทุกบรรทัด answer คำนวณซ้ำจาก raw ได้ · error ให้ answer null · เขียนต่อท้ายทันที · ปฏิเสธการเขียนทับไฟล์ที่มีอยู่ · เลือก Baseline หรือโมเดลที่เทรนด้วยชื่อโมเดล. metrics: macro_f1 recall_neg accuracy_pct ตามสูตรในโจทย์ ทดสอบด้วยตัวอย่าง 8 ข้อความในโจทย์ให้ได้ 0.683 · 0.667 · 62.5. loadgen: closed-loop ขั้น N ของแทร็ก B warm-up 10 + วัด 60 วินาที กติกาหยุด · stream: true + stream_options.include_usage · t_start, t_first (chunk แรกที่มีข้อความ), t_end · completion_tokens จาก usage · stream_broken · error ตามนิยามแทร็ก B · request_id และ x_upstream จาก header ที่ได้รับ · เวลา UTC มิลลิวินาที. failover: N_f, 90 วินาที, หยุดกลุ่ม GPU 1 (พอร์ต 8002) ด้วย cluster.sh ที่วินาที 30 นับ error และ stream_broken แยก 3 ช่วง. summarize: nearest-rank ttft_p95_ms speed_p5_tps tokens_per_s ใช้ run แรก. selfcheck: ตรวจ K1 K2 K5 K6 K7 K8 K9 K10 K11 K15 จากไฟล์จริง รายงาน PASS/FAIL/ยังไม่มีไฟล์ ห้ามแก้ไฟล์. ไฟล์ทดลองทั้งหมดอยู่ใน temp dir.",
+   "timeout": 3600,
+   "worker": "gyolo",
+   "max_rounds": 3
+  },
+  {
+   "id": "B12",
+   "title": "Live Training Dashboard และตัวจับภาพ",
+   "size": "M",
+   "depends_on": [
+    "B09",
+    "B10"
+   ],
+   "skill": "gyolo",
+   "difficulty": 3,
+   "output": "dashboard/server.py",
+   "done": "หน้า 1280×720 มี 4 ช่องและมุมจอครบตามโจทย์ · capture.mjs จับทุก 20 วินาทีแบบไม่สะสมความคลาดเคลื่อน · เบลอก่อนจับทุกภาพ · ทดสอบกับไฟล์ตัวอย่างใน temp dir ได้",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. ไฟล์: dashboard/server.py (stdlib), dashboard/index.html (ไม่โหลดอะไรจากอินเทอร์เน็ต), dashboard/agent.py (รันบนเครื่องที่เช่า คืน JSON: nvidia-smi, ท้าย train-log/val-log, จำนวนบรรทัดและ error และต่อ upstream ของไฟล์ predictions, PHASE, sha ของ ~/evidence), dashboard/capture.mjs, dashboard/vast_shot.mjs, dashboard/backcheck.mjs, dashboard/web_gif.mjs, dashboard/make_video.sh, dashboard/package.json, dashboard/README.md. ทำตาม HW-README.md หัวข้อ ขั้นที่ 4 · 6 · 7. ช่องตัวชี้วัดบน validation แสดง macro_f1 จาก val-log.csv. capture: JPEG quality 70 กว้าง 1280 ไม่เกิน 150 KB ชื่อ train_0001.jpg / eval_0001.jpg · ส่งขึ้นเครื่องที่เช่าด้วย scp ทันทีผ่านไฟล์ชั่วคราวแล้ว mv · ลองส่งซ้ำได้ · จับเฉพาะเมื่อ PHASE เป็น train หรือ eval และหยุดเมื่อเปลี่ยนช่วง · เลขภาพต่อเนื่อง. vast_shot: ใช้ storage state จาก path นอก repository (env) ฉีด CSS/JS เบลออีเมล ยอดเงิน API key ก่อนจับ ถ้าหาตำแหน่งเบลอไม่พบให้ไม่บันทึกภาพและแจ้ง error. backcheck: วิดีโอ ≤ 60 วินาที Billing → Instances มีนาฬิกา UTC และ nonce ซ้อนมุมจอ. web_gif: อัดหน้าเว็บเป็น GIF 10 fps กว้าง 960 ≤ 20 วินาที ≤ 3 MB. ห้ามแสดงตัวเลขสมมติ ถ้าไม่มีข้อมูลให้เขียนว่า 'ยังไม่มีข้อมูล'.",
+   "timeout": 2400
+  },
+  {
+   "id": "B13",
+   "title": "รวมระบบและทดสอบ",
+   "size": "M",
+   "depends_on": [
+    "B05",
+    "B06",
+    "B08",
+    "B11",
+    "B12"
+   ],
+   "skill": "cyolo",
+   "difficulty": 3,
+   "output": "TEST.md",
+   "done": "npm ci · npx tsc --noEmit · npm test · npm run build ใน web/ ผ่าน · test ของ mock-ai และ ai/ ผ่าน · TEST.md บันทึกคำสั่งและผลจริงพร้อมสิ่งที่ยังไม่ได้ทดสอบ",
+   "detail": "อ่านก่อนเขียน: /workspace/hwB/ref/DESIGN.md · /workspace/hwB/ref/REQUIREMENTS.md · /workspace/hwB/ref/HW-README.md (โจทย์กลาง) · /workspace/hwB/ref/PROBLEM.md (โจทย์ข้อ 2 VoiceOfCustomer). ถ้าขัดกันให้ยึด HW-README.md และ PROBLEM.md. ป้ายเครื่องเขียนตรงตัวว่า hw-74b-NONCE6 (จะถูกแทนค่าภายหลัง). ห้ามใส่ key จริงในไฟล์. ห้ามสร้างผลหรือล็อกปลอม. เขียนได้ทุกไฟล์ที่ระบุในบล็อกนี้ แม้ช่อง output จะมีไฟล์เดียว. system prompt ของทั้งระบบมีไฟล์เดียวคือ prompt/system.txt ที่ root ของ app (บล็อก B09 เขียน) ทุกส่วนต้องอ่านจากไฟล์นี้ ห้ามพิมพ์ prompt ซ้ำในโค้ด. แก้รอยต่อระหว่างบล็อกให้ build ผ่าน โดยไม่ลด test ให้ผ่าน. ใน container นี้ไม่มี Docker daemon และ PostgreSQL จึงไม่ต้องเปิด compose ให้เขียนใน TEST.md ว่ายังไม่ได้ทดสอบ (จะทดสอบบนเครื่องจริงต่อ). ตรวจว่า docker-compose.yml, Dockerfile, ชื่อ env, path ของ prompt/system.txt, ชื่อโมเดล และพอร์ตตรงกันทุกไฟล์. ห้ามเปิดดู /workspace/hwB/secret. ลบ node_modules, .next, __pycache__ และไฟล์ core ก่อนจบ.",
+   "timeout": 3600,
+   "exclusive": true
+  }
+ ]
+}

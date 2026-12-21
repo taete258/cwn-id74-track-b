@@ -1,0 +1,3 @@
+# Production serving dependencies are installed on the rented GPU host.
+vllm>=0.10,<1
+# stats.py and fake_vllm.py use only the Python standard library.
