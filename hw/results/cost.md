@@ -13,7 +13,7 @@
 
 ## ค่าใช้จ่าย (จาก `evidence/live/vast_billing.csv` · แถวของ instance `67084030`)
 
-export จากหน้า Billing (Transaction History → Export CSV) · ไฟล์มีแถวของ instance `67064159` (แทร็ก A ซึ่งอยู่ใน `cost.md` ของแทร็ก A) อยู่ด้วย ไม่นับในตารางนี้
+export จากหน้า Billing (Transaction History → Export CSV) เวลา `2026-12-21T10:03Z` (หลังลบเครื่อง 1 ชั่วโมง 1 นาที · ยอดเท่ากับที่ export ไว้ตอน 09:04Z) · ไฟล์มีแถวของ instance `67064159` (แทร็ก A ซึ่งอยู่ใน `cost.md` ของแทร็ก A) อยู่ด้วย ไม่นับในตารางนี้
 
 | หมวด | ปริมาณ | อัตรา | USD |
 |---|---:|---:|---:|
