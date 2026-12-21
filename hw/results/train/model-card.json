@@ -1,0 +1,13 @@
+{
+  "tag": "hw-74b-2s9utb",
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "train_seconds": 2882.73,
+  "best_epoch": 1,
+  "files": [
+    {
+      "name": "adapter.tar.gz",
+      "sha256": "9240ce114c57bf62ed5273d1605f12ebf5aa214e2e84fa41174536df9814e881",
+      "bytes": 124547767
+    }
+  ]
+}

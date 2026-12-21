@@ -1,0 +1,10 @@
+{
+  "tag": "hw-74b-2s9utb",
+  "t0_utc": "2026-12-21T08:46:48.332Z",
+  "stop_utc": "2026-12-21T08:47:18.510Z",
+  "restart_utc": null,
+  "stopped_upstreams": [
+    "127.0.0.1:8002"
+  ],
+  "n_users": 64
+}

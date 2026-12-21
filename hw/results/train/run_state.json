@@ -1,0 +1,8 @@
+{
+  "tag": "hw-74b-2s9utb",
+  "train_seconds": 2882.73,
+  "best_epoch": 1,
+  "best_val_metric": 0.533,
+  "global_step": 339,
+  "timed_out": true
+}

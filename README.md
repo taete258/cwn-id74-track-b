@@ -22,3 +22,11 @@ docker compose up -d --build
 เปิด http://127.0.0.1:3430
 
 เอกสาร: [User Stories](hw/docs/USER-STORIES.md) · [Requirements](hw/docs/REQUIREMENTS.md) · [Design](hw/docs/DESIGN.md) · [รายงานส่งมอบ](hw/DELIVERY.md)
+
+## ผลบน GPU จริง (Vast.ai instance `67084030` · 2 × RTX 3090)
+
+- เทรน: [COMPARE.md](hw/results/train/COMPARE.md) · validation `macro_f1` Trained `0.595` vs Baseline `0.421`
+- Serving และ Failover: [SERVING.md](hw/results/serving/SERVING.md) · ความจุ c1 `8` · c2 `64` · c3 `128` · Failover error ช่วง [40, 90) `0`
+- E2E ผ่านเว็บ: [E2E.md](hw/results/deploy/E2E.md) · GIF ใน [hw/evidence/gif/](hw/evidence/gif/)
+- ค่าใช้จ่าย: [cost.md](hw/results/cost.md) · คำชี้แจง timelapse: [K15-NOTE.md](hw/results/K15-NOTE.md)
+- หลักฐานสด: branch [`evidence-live`](https://github.com/taete258/cwn-id74-track-b/tree/evidence-live) · weights (LoRA adapter): Release `hw-final`

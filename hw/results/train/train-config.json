@@ -1,0 +1,16 @@
+{
+  "tag": "hw-74b-2s9utb",
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "method": "qlora",
+  "seed": 4161184339,
+  "epochs": 2,
+  "batch_size": 16,
+  "per_device_batch_size": 4,
+  "gradient_accumulation_steps": 4,
+  "learning_rate": 0.0002,
+  "lora_rank": 16,
+  "warmup_steps": 20,
+  "max_tokens": 16,
+  "gpus": 1,
+  "selected_checkpoint": "epoch-1"
+}
