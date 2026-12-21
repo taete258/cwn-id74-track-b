@@ -9,3 +9,4 @@ weights/
 *storage*state*.json
 recorder.log
 hw/results/train/adapter/
+hw/app/dashboard/.runtime/

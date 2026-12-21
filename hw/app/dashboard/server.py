@@ -22,7 +22,7 @@ if str(HERE) not in sys.path:
 from agent import collect_state  # noqa: E402
 
 DEFAULT_TAG = "hw-74b-2s9utb"
-DEFAULT_NONCE = "2s9utb"
+DEFAULT_NONCE = "2s9utb537zf2"
 
 
 def utc_now_iso() -> str:

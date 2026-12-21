@@ -15,7 +15,7 @@ from typing import Iterable, Sequence
 MODEL_ID = "Qwen/Qwen3-4B-Instruct-2507"
 SMOKE_MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
 DEFAULT_TAG = "hw-74b-2s9utb"
-DEFAULT_NONCE = "2s9utb"
+DEFAULT_NONCE = "2s9utb537zf2"
 
 LABELS = ("pos", "neu", "neg", "q")
 VALID_LABELS = set(LABELS)

@@ -99,7 +99,7 @@ start_vllm() {
   local gpu=$1 port=$2 seqs=$3
   [[ -d "$ADAPTER" ]] || die "LoRA adapter directory not found: $ADAPTER"
   local -a args=(serve "$MODEL" --served-model-name "$MODEL" --host "$HOST" --port "$port"
-    --gpu-memory-utilization 0.90 --max-num-seqs "$seqs" --enable-lora
+    --gpu-memory-utilization 0.90 --max-num-seqs "$seqs" --max-model-len 4096 --enable-lora --max-lora-rank 16
     --lora-modules "voc=$ADAPTER")
   start_bg "replica-$port" env CUDA_VISIBLE_DEVICES="$gpu" vllm "${args[@]}"
   wait_health "$port"

@@ -68,11 +68,14 @@ function sleep(ms) {
 }
 
 async function fetchPhase(stateUrl) {
-  const res = await fetch(stateUrl, { cache: 'no-store' });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} from ${stateUrl}`);
+  let data;
+  try {
+    const res = await fetch(stateUrl, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    data = await res.json();
+  } catch {
+    return null; // tunnel hiccup: caller treats null as "unknown, keep going"
   }
-  const data = await res.json();
   const phase = data?.agent?.phase ? String(data.agent.phase).trim().toLowerCase() : null;
   return phase;
 }
@@ -113,12 +116,14 @@ async function maxRemoteFrameNumber(remoteHost, remoteDir, phase) {
 }
 
 async function uploadWithRetry(localPath, filename, remoteHost, remoteDir, retries) {
-  const remoteTmp = `${remoteDir}/.${filename}.tmp.${process.pid}`;
+  // Temp file lives outside the evidence repo so the recorder never hashes a half-written frame.
+  const tmpDir = '/root/.capture_tmp';
+  const remoteTmp = `${tmpDir}/${filename}.tmp.${process.pid}`;
   const remoteFinal = `${remoteDir}/${filename}`;
   let lastErr = null;
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      await execFileAsync('ssh', [remoteHost, `mkdir -p ${remoteDir}`], { timeout: 15000 });
+      await execFileAsync('ssh', [remoteHost, `mkdir -p ${remoteDir} ${tmpDir}`], { timeout: 15000 });
       await execFileAsync('scp', ['-q', localPath, `${remoteHost}:${remoteTmp}`], { timeout: 30000 });
       await execFileAsync('ssh', [remoteHost, `mv -f ${remoteTmp} ${remoteFinal}`], { timeout: 15000 });
       return true;
@@ -186,7 +191,8 @@ async function main() {
 
     while (true) {
       const currentPhase = await fetchPhase(opts.stateUrl);
-      if (currentPhase !== activePhase) {
+      // null = agent briefly unreachable; keep capturing instead of stopping (Track A lost 45 s this way).
+      if (currentPhase !== null && currentPhase !== activePhase) {
         console.log(`capture.mjs: PHASE changed from '${activePhase}' to '${currentPhase || 'none'}'; stopping.`);
         break;
       }

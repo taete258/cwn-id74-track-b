@@ -1,109 +1,86 @@
 #!/usr/bin/env node
 /**
- * Record Vast.ai backcheck video (Billing -> Instances) <= 60 seconds.
+ * Record Vast.ai post-teardown backcheck video (Billing -> Instances) <= 60s.
  *
- * - Uses storageState from VAST_STORAGE_STATE (outside repository)
- * - Injects CSS/JS blur for email, balance, API key on each page (fail-closed)
- * - Injects corner overlay with live UTC clock (seconds) and nonce
- * - Converts recorded WebM to 1280x720 H.264 MP4 <= 10 MB <= 60s using ffmpeg
+ * - Uses VAST_STORAGE_STATE from env (outside repository)
+ * - Blurs email, balance/credit, and API key before recording/showing each page
+ * - Aborts WITHOUT saving output video if required blur targets are not found
+ * - Overlays live UTC clock, nonce, and tag in the top-right corner
+ * - Outputs 1280x720 MP4 (<= 60s, <= 10 MB) via ffmpeg
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
 import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { promisify } from 'node:util';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { injectAndVerifyBlur } from './vast_shot.mjs';
+
 
 const execFileAsync = promisify(execFile);
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const APP_ROOT = path.resolve(__dirname, '..');
-
-function parseArgs(argv) {
-  const opts = {
-    billingUrl: process.env.VAST_BILLING_URL || 'https://cloud.vast.ai/billing/',
-    instancesUrl: process.env.VAST_INSTANCES_URL || 'https://cloud.vast.ai/instances/',
-    out: process.env.BACKCHECK_OUT || 'vast_backcheck.mp4',
-    storageState: process.env.VAST_STORAGE_STATE || '',
-    nonce: process.env.NONCE || '2s9utb',
-    dwellMs: 6000,
-    maxSeconds: 55,
-    width: 1280,
-    height: 720,
-    maxBytes: 10_000_000,
-  };
-  for (let i = 2; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--billing-url' && argv[i + 1]) opts.billingUrl = argv[++i];
-    else if (a === '--instances-url' && argv[i + 1]) opts.instancesUrl = argv[++i];
-    else if (a === '--out' && argv[i + 1]) opts.out = argv[++i];
-    else if (a === '--storage-state' && argv[i + 1]) opts.storageState = argv[++i];
-    else if (a === '--nonce' && argv[i + 1]) opts.nonce = argv[++i];
-    else if (a === '--dwell-ms' && argv[i + 1]) opts.dwellMs = Number(argv[++i]);
-    else if (a === '--max-seconds' && argv[i + 1]) opts.maxSeconds = Math.min(60, Number(argv[++i]));
-    else if (a === '--help' || a === '-h') {
-      console.log(
-        'Usage: node backcheck.mjs [--out vast_backcheck.mp4] [--nonce 2s9utb] [--storage-state path.json]'
-      );
-      process.exit(0);
-    }
-  }
-  return opts;
-}
-
-function assertOutsideRepo(filePath) {
-  const resolved = path.resolve(filePath);
-  const rel = path.relative(APP_ROOT, resolved);
-  if (!rel.startsWith('..') && !path.isAbsolute(rel)) {
-    throw new Error(`Security error: storageState must be outside repository (${APP_ROOT}): ${resolved}`);
-  }
-  if (!fs.existsSync(resolved)) {
-    throw new Error(`storageState file not found: ${resolved}`);
-  }
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+// Storage state must live outside the repository (same rule as vast_shot.mjs).
+function resolveStorageStatePath(env = process.env) {
+  const raw = (env.VAST_STORAGE_STATE || '').trim();
+  if (!raw) throw new Error('VAST_STORAGE_STATE env var is required (file outside the repository)');
+  const resolved = path.resolve(raw);
+  if (!fs.existsSync(resolved)) throw new Error(`VAST_STORAGE_STATE file not found: ${resolved}`);
+  const rel = path.relative(path.resolve(HERE, '..'), resolved);
+  if (!rel.startsWith('..') && !path.isAbsolute(rel)) throw new Error(`VAST_STORAGE_STATE must be outside the repository, got: ${resolved}`);
   return resolved;
 }
+const MAX_VIDEO_BYTES = 10_000_000; // 10 MB
 
-async function injectCornerOverlay(page, nonce) {
-  await page.evaluate((nonceVal) => {
-    const existing = document.getElementById('hw-backcheck-overlay');
-    if (existing) existing.remove();
+async function injectCornerOverlay(page, { tag, nonce }) {
+  await page.evaluate(
+    ({ tagVal, nonceVal }) => {
+      const existing = document.getElementById('hw-backcheck-overlay');
+      if (existing) existing.remove();
+      const box = document.createElement('div');
+      box.id = 'hw-backcheck-overlay';
+      box.style.cssText = [
+        'position:fixed',
+        'top:10px',
+        'right:10px',
+        'z-index:2147483647',
+        'background:rgba(11,15,23,0.92)',
+        'color:#38bdf8',
+        'border:1px solid #1e3a5f',
+        'border-radius:8px',
+        'padding:6px 10px',
+        'font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace',
+        'font-size:12px',
+        'font-weight:700',
+        'line-height:1.4',
+        'pointer-events:none',
+      ].join(';');
 
-    const box = document.createElement('div');
-    box.id = 'hw-backcheck-overlay';
-    Object.assign(box.style, {
-      position: 'fixed',
-      top: '10px',
-      right: '10px',
-      zIndex: '2147483647',
-      background: 'rgba(11, 16, 32, 0.90)',
-      color: '#f8fafc',
-      border: '1px solid #38bdf8',
-      borderRadius: '6px',
-      padding: '6px 10px',
-      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-      fontSize: '13px',
-      fontWeight: '700',
-      pointerEvents: 'none',
-    });
+      const utcSpan = document.createElement('div');
+      utcSpan.id = 'hw-backcheck-utc';
+      const metaSpan = document.createElement('div');
+      metaSpan.style.color = '#e5e7eb';
+      metaSpan.textContent = `TAG: ${tagVal} | NONCE: ${nonceVal || 'ยังไม่มีข้อมูล'}`;
 
-    function fmtUtc() {
-      const d = new Date();
-      const p = (n) => String(n).padStart(2, '0');
-      return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UTC`;
-    }
-    function tick() {
-      box.textContent = `${fmtUtc()} | nonce: ${nonceVal}`;
-    }
-    tick();
-    document.body.appendChild(box);
-    setInterval(tick, 500);
-  }, nonce);
+      box.appendChild(utcSpan);
+      box.appendChild(metaSpan);
+      document.body.appendChild(box);
+
+      const tick = () => {
+        utcSpan.textContent = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      };
+      tick();
+      if (!window.__hwBackcheckTimer) {
+        window.__hwBackcheckTimer = setInterval(tick, 500);
+      }
+    },
+    { tagVal: tag, nonceVal: nonce }
+  );
 }
 
-async function convertToMp4(webmPath, outMp4, maxSeconds, maxBytes) {
-  fs.mkdirSync(path.dirname(path.resolve(outMp4)), { recursive: true });
-  for (const crf of ['28', '32']) {
+async function transcodeToMp4(webmPath, mp4Path) {
+  for (const crf of [28, 32, 36]) {
+    const tmpMp4 = `${mp4Path}.tmp.${process.pid}.mp4`;
     await execFileAsync(
       'ffmpeg',
       [
@@ -111,79 +88,156 @@ async function convertToMp4(webmPath, outMp4, maxSeconds, maxBytes) {
         '-i',
         webmPath,
         '-t',
-        String(maxSeconds),
+        '58',
         '-vf',
         'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2',
         '-c:v',
         'libx264',
         '-crf',
-        crf,
+        String(crf),
         '-preset',
         'slow',
         '-pix_fmt',
         'yuv420p',
-        outMp4,
+        '-movflags',
+        '+faststart',
+        tmpMp4,
       ],
       { timeout: 120000 }
     );
-    if (fs.statSync(outMp4).size <= maxBytes || crf === '32') {
-      return fs.statSync(outMp4).size;
+    const size = fs.statSync(tmpMp4).size;
+    if (size <= MAX_VIDEO_BYTES || crf === 36) {
+      fs.renameSync(tmpMp4, mp4Path);
+      return { bytes: size, crf, withinLimit: size <= MAX_VIDEO_BYTES };
     }
+    fs.unlinkSync(tmpMp4);
   }
-  return fs.statSync(outMp4).size;
 }
 
-async function main() {
-  const opts = parseArgs(process.argv);
-  if (!opts.storageState) {
-    throw new Error('VAST_STORAGE_STATE env or --storage-state is required (must point outside repository)');
-  }
-  const storagePath = assertOutsideRepo(opts.storageState);
-  const tmpVideoDir = fs.mkdtempSync(path.join('/tmp', 'voc-backcheck-'));
+// Blur exactly what is private: the balance value (read from the top bar "Credit: $X") wherever it appears,
+// plus emails and key-like strings. Instance line items (start, end, amount) must stay readable for E1c.
+async function blurPrivate(page) {
+  return await page.evaluate(() => {
+    const leaves = [...document.querySelectorAll('body *')].filter((e) => e.childElementCount === 0);
+    const top = leaves.find((e) => /^\s*Credit:\s*\$/.test(e.parentElement?.textContent || '') && /\$\s*\d/.test(e.textContent || ''));
+    const bal = top ? top.textContent.trim() : null;
+    let balanceCount = 0;
+    for (const e of leaves) {
+      const t = (e.textContent || '').trim();
+      const isBal = bal && t === bal;
+      const isPrivate = /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(t) || /\b[a-f0-9]{32,}\b/i.test(t) || /github_pat_/.test(t);
+      if ((isBal || isPrivate) && !e.classList.contains('hw-privacy-blur')) {
+        e.classList.add('hw-privacy-blur');
+        if (isBal) balanceCount += 1;
+      }
+    }
+    const leaked = bal ? leaves.some((e) => (e.textContent || '').trim() === bal && !e.closest('.hw-privacy-blur')) : false;
+    return { bal: Boolean(bal), balanceCount, leaked };
+  });
+}
 
+async function showBlurred(page, url, { tag, nonce, dwell, scrollToText }) {
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+  // wait until the top-bar balance has rendered, so we know what to blur
+  await page.waitForFunction(() => /Credit:\s*\$\s*\d/.test(document.body?.innerText || ''), null, { timeout: 15000 });
+  await page.addStyleTag({ content: '.hw-privacy-blur{filter:blur(12px)!important;color:transparent!important;text-shadow:0 0 10px rgba(0,0,0,.5)!important}' });
+  const st = await blurPrivate(page);
+  if (!st.bal || st.balanceCount < 1 || st.leaked) throw new Error(`balance blur failed on ${url}: ${JSON.stringify(st)}`);
+  if (scrollToText) {
+    const row = page.getByText(scrollToText, { exact: true }).first();
+    await row.waitFor({ timeout: 10000 });
+    await row.scrollIntoViewIfNeeded();
+    await page.evaluate((t) => [...document.querySelectorAll('span,div,p')].find((e) => e.childElementCount === 0 && e.textContent.trim() === t)?.scrollIntoView({ block: 'center' }), scrollToText);
+    // Expand the row: Vast shows dates only; the breakdown adds hours used per item (GPU, storage, transfer).
+    const box = await row.boundingBox();
+    if (box) await page.mouse.click(1186, box.y + box.height / 2);
+    await page.waitForTimeout(800);
+    await blurPrivate(page);
+  }
+  await injectCornerOverlay(page, { tag, nonce });
+  await page.evaluate(() => { window.__hwShow = true; document.getElementById('hw-hide')?.remove(); });
+  const end = Date.now() + dwell;
+  while (Date.now() < end) {
+    const s2 = await blurPrivate(page); // re-blur anything the SPA re-renders
+    if (s2.leaked) throw new Error(`balance re-rendered unblurred on ${url}`);
+    await page.waitForTimeout(400);
+  }
+}
+
+export async function recordBackcheck({
+  billingUrl = process.env.VAST_BILLING_URL || 'https://cloud.vast.ai/billing/',
+  instancesUrl = process.env.VAST_INSTANCES_URL || 'https://cloud.vast.ai/instances/',
+  outPath = process.env.BACKCHECK_OUT || path.join(HERE, 'vast_backcheck.mp4'),
+  instanceId = process.env.VAST_INSTANCE_ID || '',
+  storageStatePath = resolveStorageStatePath(),
+  tag = process.env.STUDENT_TAG || 'hw-74b-2s9utb',
+  nonce = process.env.NONCE || '',
+  dwellMs = Number(process.env.BACKCHECK_DWELL_MS || 6000),
+} = {}) {
+  const safeDwell = Math.min(Math.max(2000, dwellMs), 20000); // keep total <= 60s
+  const tmpVideoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hw-backcheck-'));
   const browser = await chromium.launch({ headless: true });
   let videoPath = null;
+
   try {
     const context = await browser.newContext({
-      storageState: storagePath,
-      viewport: { width: opts.width, height: opts.height },
-      recordVideo: {
-        dir: tmpVideoDir,
-        size: { width: opts.width, height: opts.height },
-      },
+      storageState: storageStatePath,
+      viewport: { width: 1280, height: 720 },
+      recordVideo: { dir: tmpVideoDir, size: { width: 1280, height: 720 } },
+    });
+    await context.addInitScript(() => {
+      const add = () => {
+        if (window.__hwShow || !document.documentElement || document.getElementById('hw-hide')) return;
+        const st = document.createElement('style');
+        st.id = 'hw-hide';
+        st.textContent = 'html{opacity:0 !important}'; // page stays blank until the balance is blurred
+        document.documentElement.appendChild(st);
+      };
+      new MutationObserver(add).observe(document, { childList: true, subtree: true });
+      add();
     });
     const page = await context.newPage();
 
-    // 1. Billing page
-    await page.goto(opts.billingUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(2000);
-    await injectAndVerifyBlur(page);
-    await injectCornerOverlay(page, opts.nonce);
-    await page.waitForTimeout(opts.dwellMs);
+    // Step 1: Billing page
+    await showBlurred(page, billingUrl, { tag, nonce, dwell: safeDwell, scrollToText: instanceId });
 
-    // 2. Instances page (empty)
-    await page.goto(opts.instancesUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(2000);
-    await injectAndVerifyBlur(page);
-    await injectCornerOverlay(page, opts.nonce);
-    await page.waitForTimeout(opts.dwellMs);
+    // Step 2: Instances page (empty)
+    await showBlurred(page, instancesUrl, { tag, nonce, dwell: safeDwell });
 
     const video = page.video();
     await context.close();
     videoPath = await video.path();
-  } finally {
-    await browser.close();
-  }
 
-  try {
-    const bytes = await convertToMp4(videoPath, opts.out, opts.maxSeconds, opts.maxBytes);
-    console.log(JSON.stringify({ ok: true, out: opts.out, bytes, maxSeconds: opts.maxSeconds }));
+    const resolvedOut = path.resolve(outPath);
+    fs.mkdirSync(path.dirname(resolvedOut), { recursive: true });
+    const res = await transcodeToMp4(videoPath, resolvedOut);
+    return { outPath: resolvedOut, ...res };
   } finally {
+    await browser.close().catch(() => {});
     fs.rmSync(tmpVideoDir, { recursive: true, force: true });
   }
 }
 
-main().catch((err) => {
-  console.error(`backcheck.mjs error: ${err.message}`);
-  process.exit(1);
-});
+async function main() {
+  const args = process.argv.slice(2);
+  const opts = {};
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '--out' && args[i + 1]) opts.outPath = args[++i];
+    else if (args[i] === '--billing-url' && args[i + 1]) opts.billingUrl = args[++i];
+    else if (args[i] === '--instances-url' && args[i + 1]) opts.instancesUrl = args[++i];
+    else if (args[i] === '--tag' && args[i + 1]) opts.tag = args[++i];
+    else if (args[i] === '--instance-id' && args[i + 1]) opts.instanceId = args[++i];
+    else if (args[i] === '--nonce' && args[i + 1]) opts.nonce = args[++i];
+    else if (args[i] === '--dwell-ms' && args[i + 1]) opts.dwellMs = Number(args[++i]);
+  }
+  const res = await recordBackcheck(opts);
+  console.log(`[backcheck] saved ${res.outPath} (${(res.bytes / 1024 / 1024).toFixed(2)} MB, crf=${res.crf})`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(`[backcheck] FATAL: ${err.message}`);
+    process.exit(1);
+  });
+}

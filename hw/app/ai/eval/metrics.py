@@ -15,7 +15,7 @@ from typing import Any, Sequence
 LABELS = ("pos", "neu", "neg", "q")
 VALID_LABELS = set(LABELS)
 DEFAULT_TAG = "hw-74b-2s9utb"
-DEFAULT_NONCE = "2s9utb"
+DEFAULT_NONCE = "2s9utb537zf2"
 MAX_CHARS = 500
 
 _LABEL_SPAN_RE = re.compile(r'"label"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"')
